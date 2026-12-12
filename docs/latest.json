@@ -2,6 +2,7 @@
   "version": "0.1.0",
   "build": 1,
   "url": "https://github.com/Coderok-ru/Dictr/releases/latest/download/Dictr.dmg",
-  "notes": "Первый публичный канал обновлений. Скачивайте установщик из GitHub Releases.",
-  "published_at": "2026-12-12T00:00:00Z"
+  "notes": "Сборка v0.1.0.1. Установщик Dictr.dmg в GitHub Releases.",
+  "published_at": "2026-12-12T19:57:05Z",
+  "download_url_tag": "https://github.com/Coderok-ru/Dictr/releases/download/v0.1.0.1/Dictr.dmg"
 }
