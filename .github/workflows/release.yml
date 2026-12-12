@@ -1,0 +1,138 @@
+name: Build and Release
+
+# Каждый пуш в main собирает Dictr.dmg и публикует его в GitHub Releases.
+# Сайт и автообновление приложения качают: …/releases/latest/download/Dictr.dmg
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Select Xcode
+        run: |
+          if [ -d /Applications/Xcode_16.2.app ]; then
+            sudo xcode-select -s /Applications/Xcode_16.2.app
+          elif [ -d /Applications/Xcode.app ]; then
+            sudo xcode-select -s /Applications/Xcode.app
+          fi
+          xcodebuild -version
+          swift --version
+
+      - name: Versions
+        id: ver
+        run: |
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)
+          BUILD="${{ github.run_number }}"
+          TAG="v${VERSION}.${BUILD}"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${BUILD}" Resources/Info.plist
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "build=${BUILD}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Building Dictr ${VERSION} (build ${BUILD}) → ${TAG}"
+
+      - name: Build Dictr.app
+        run: ./scripts/build-app.sh
+
+      - name: Make DMG
+        run: |
+          STAGE=build/dmg-stage
+          rm -rf "$STAGE" build/Dictr.dmg
+          mkdir -p "$STAGE"
+          cp -R build/Dictr.app "$STAGE/Dictr.app"
+          ln -s /Applications "$STAGE/Applications"
+          hdiutil create -volname Dictr -srcfolder "$STAGE" -ov -format UDZO build/Dictr.dmg
+          rm -rf "$STAGE"
+          ls -lh build/Dictr.dmg
+
+      - name: Write latest.json
+        run: |
+          URL="https://github.com/${{ github.repository }}/releases/download/${{ steps.ver.outputs.tag }}/Dictr.dmg"
+          # Стабильная ссылка для сайта и апдейтера:
+          LATEST="https://github.com/${{ github.repository }}/releases/latest/download/Dictr.dmg"
+          python3 - <<'PY'
+          import json, os, datetime
+          data = {
+            "version": os.environ["VERSION"],
+            "build": int(os.environ["BUILD"]),
+            "url": os.environ["LATEST"],
+            "notes": f"Сборка {os.environ['TAG']} из CI. Установщик: Dictr.dmg из GitHub Releases.",
+            "published_at": datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
+            "download_url_tag": os.environ["URL"],
+          }
+          open("docs/latest.json", "w").write(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+          PY
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          BUILD: ${{ steps.ver.outputs.build }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          URL: https://github.com/${{ github.repository }}/releases/download/${{ steps.ver.outputs.tag }}/Dictr.dmg
+          LATEST: https://github.com/${{ github.repository }}/releases/latest/download/Dictr.dmg
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: Dictr ${{ steps.ver.outputs.version }} (${{ steps.ver.outputs.build }})
+          body: |
+            Установщик для macOS: **Dictr.dmg**
+
+            - Версия: `${{ steps.ver.outputs.version }}`
+            - Build: `${{ steps.ver.outputs.build }}`
+            - Скачать: https://github.com/${{ github.repository }}/releases/latest/download/Dictr.dmg
+
+            Сайт: https://coderok-ru.github.io/Dictr/
+          files: |
+            build/Dictr.dmg
+            docs/latest.json
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit latest.json on main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/latest.json
+          if git diff --staged --quiet; then
+            echo "latest.json unchanged"
+          else
+            git commit -m "chore: latest.json → ${{ steps.ver.outputs.tag }}"
+            git push
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy-pages:
+    needs: release
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

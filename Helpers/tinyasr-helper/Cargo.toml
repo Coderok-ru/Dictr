@@ -1,0 +1,17 @@
+[package]
+name = "tinyasr-helper"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Dictr helper process: live speech recognition with tinyasr over stdin/stdout"
+publish = false
+
+[dependencies]
+# Исходники tinyasr скачивает scripts/build-app.sh (закреплённый коммит, без лишних моделей).
+tinyasr = { path = "../../.cache/tinyasr" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"

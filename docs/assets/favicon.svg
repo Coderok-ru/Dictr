@@ -1,0 +1,19 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="background" x1="512" y1="0" x2="512" y2="1024" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFFFFF"/>
+<stop offset="1" stop-color="#ECECEC"/>
+</linearGradient>
+<linearGradient id="letter" x1="512" y1="198" x2="512" y2="826" gradientUnits="userSpaceOnUse">
+<stop stop-color="#9E73FF"/>
+<stop offset="1" stop-color="#6B40F2"/>
+</linearGradient>
+</defs>
+<rect width="1024" height="1024" rx="230" fill="url(#background)"/>
+<path d="M318 198H500C690 198 822 340 822 512C822 684 690 826 500 826H318Q280 826 280 788V236Q280 198 318 198Z" fill="url(#letter)"/>
+<g fill="#FFFFFF" fill-opacity="0.35">
+<rect x="422" y="437" width="48" height="150" rx="24"/>
+<rect x="506" y="367" width="48" height="290" rx="24"/>
+<rect x="590" y="412" width="48" height="200" rx="24"/>
+</g>
+</svg>

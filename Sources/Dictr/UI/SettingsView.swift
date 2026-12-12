@@ -1,0 +1,352 @@
+import SwiftUI
+
+struct HomePage: View {
+    @EnvironmentObject private var settings: SettingsStore
+    @EnvironmentObject private var permissions: Permissions
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var navigation: SettingsNavigation
+    @ObservedObject private var updater = UpdateService.shared
+
+    private var status: DictrStatus {
+        DictrStatus.make(model: model, permissions: permissions, settings: settings)
+    }
+
+    private var updateSubtitle: String {
+        switch updater.status {
+        case .idle: return "По умолчанию Dictr сам проверяет GitHub Releases"
+        case .checking: return "Проверяю…"
+        case .upToDate: return "У вас актуальная версия"
+        case .available(let info): return "Доступна \(info.version) — скачаю сама"
+        case .downloading(let p): return String(format: "Скачиваю… %.0f%%", p * 100)
+        case .installing: return "Устанавливаю и перезапущу…"
+        case .failed(let reason): return reason
+        }
+    }
+
+    var body: some View {
+        SettingsPage {
+            PageHeader(icon: "house.fill", title: "Dictr", subtitle: "Зажмите ⌥ в любом приложении, скажите — и текст появится у курсора.")
+
+            SettingsCard {
+                HStack(spacing: 14) {
+                    Image(nsImage: NSApp.applicationIconImage)
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: 64, height: 64)
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 6) {
+                            StatusDot(color: status.color, busy: status.busy)
+                            Text(status.title)
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(DictrTheme.text)
+                        }
+                        Text(status.detail)
+                            .font(.dictrCallout)
+                            .foregroundStyle(DictrTheme.secondary)
+                    }
+                    Spacer()
+                    if status.kind == .needsPermissions {
+                        Button("Выдать разрешения") { navigation.section = .dictation }
+                            .buttonStyle(PillButtonStyle(primary: true))
+                    }
+                }
+                .padding(.horizontal, DictrTheme.rowPadH)
+                .padding(.vertical, 14)
+            }
+
+            SectionCaption(text: "Как пользоваться")
+            SettingsCard {
+                SettingsRow(icon: "hand.tap.fill", title: "Удерживайте ⌥ и говорите", subtitle: "Отпустите ⌥ — текст вставится в активное поле") {
+                    KeycapPill(text: "⌥")
+                }
+                RowDivider()
+                SettingsRow(icon: "hand.raised.fill", title: "Дважды нажмите ⌥ — запись без удержания", subtitle: "Следующее нажатие ⌥ завершает диктовку") {
+                    KeycapPill(text: "⌥ ⌥")
+                }
+                RowDivider()
+                SettingsRow(icon: "xmark.circle.fill", title: "Отмена", subtitle: "Сбрасывает запись без вставки") {
+                    KeycapPill(text: "esc")
+                }
+            }
+
+            SectionCaption(text: "Запуск")
+            SettingsCard {
+                SettingsRow(icon: "power", title: "Открывать при входе в систему", subtitle: "Dictr работает в фоне, значок — в строке меню") {
+                    DictrToggle(isOn: $settings.launchAtLogin)
+                }
+                RowDivider()
+                SettingsRow(icon: "arrow.down.circle", title: "Обновлять в фоне", subtitle: updateSubtitle) {
+                    DictrToggle(isOn: $settings.autoUpdateEnabled)
+                }
+                .onChange(of: settings.autoUpdateEnabled) { _, enabled in
+                    if enabled { Task { await UpdateService.shared.check(interactive: false) } }
+                }
+                RowDivider()
+                SettingsRow(icon: "gearshape.arrow.triangle.2.circlepath", title: "Проверить обновления", subtitle: "Сейчас \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—")") {
+                    Button("Проверить") {
+                        Task { await UpdateService.shared.check(interactive: true) }
+                    }
+                    .buttonStyle(PillButtonStyle())
+                }
+            }
+
+            SectionNote(text: "Речь превращается в текст на этом Mac, звук никуда не отправляется.")
+        }
+    }
+}
+
+struct DictationPage: View {
+    @EnvironmentObject private var settings: SettingsStore
+    @EnvironmentObject private var permissions: Permissions
+    @EnvironmentObject private var model: AppModel
+    @ObservedObject private var microphones = MicrophoneStore.shared
+    @State private var apiKeyDraft = ""
+
+    var body: some View {
+        SettingsPage {
+            PageHeader(icon: "waveform", title: "Диктовка", subtitle: "Зажмите сочетание в любом приложении, говорите и отпустите.")
+
+            if model.shortcutState == .failed {
+                SettingsCard {
+                    SettingsRow(icon: "exclamationmark.triangle.fill", title: "Сочетание Dictr не запустилось", subtitle: "Dictr пробует снова каждую секунду. Если не помогает — переоткройте приложение.") {
+                        Button("Переоткрыть Dictr") { model.relaunch() }
+                            .buttonStyle(PillButtonStyle())
+                    }
+                }
+            }
+
+            if !permissions.snapshot.isReady(for: settings.modelChoice) {
+                SectionCaption(text: "Нужны разрешения")
+                PermissionsCard()
+            }
+
+            SectionCaption(text: "Сочетание")
+            SettingsCard {
+                SettingsRow(icon: "keyboard", title: "Сочетание", subtitle: "Работает в любом приложении. ⌥+Tab и ⌥+буква остаются обычными сочетаниями.") {
+                    KeycapPill(text: "⌥ Option")
+                }
+                RowDivider()
+                SettingsRow(icon: "hand.tap.fill", title: "Режим", subtitle: "Удерживайте, чтобы говорить. Двойное нажатие — запись без удержания.") {
+                    Text("Удерживать")
+                        .font(.dictrBody)
+                        .foregroundStyle(DictrTheme.secondary)
+                }
+                RowDivider()
+                SettingsRow(icon: "xmark.circle.fill", title: "Отмена", subtitle: "Сбрасывает запись без вставки") {
+                    KeycapPill(text: "esc")
+                }
+            }
+
+            SectionCaption(text: "Речь")
+            SettingsCard {
+                SettingsRow(icon: "text.bubble.fill", title: "Модель", subtitle: modelSubtitle) {
+                    MenuPill(
+                        title: settings.modelChoice.shortTitle,
+                        options: SpeechModelChoice.allCases.map { ($0, $0.title) },
+                        selection: $settings.modelChoice
+                    )
+                }
+                if let progress = model.modelDownloadProgress {
+                    ProgressView(value: progress)
+                        .progressViewStyle(.linear)
+                        .padding(.horizontal, DictrTheme.rowPadH)
+                        .padding(.bottom, 10)
+                }
+                RowDivider()
+                SettingsRow(icon: "globe", title: "Язык", subtitle: tinyLanguageWarning) {
+                    MenuPill(
+                        title: settings.languageTitle,
+                        options: DictationLanguage.all.map { ($0.id, $0.title) },
+                        selection: $settings.languageID
+                    )
+                }
+                RowDivider()
+                SettingsRow(icon: "mic.fill", title: "Микрофон", subtitle: "Какой вход слушать во время ⌥") {
+                    MenuPill(
+                        title: microphones.preferredTitle,
+                        options: microphones.devices.map { ($0.id, $0.name) },
+                        selection: $microphones.preferredID
+                    )
+                }
+            }
+            .onChange(of: settings.modelChoice) { _, _ in model.refreshSpeechModel() }
+            .onChange(of: settings.languageID) { _, _ in model.refreshSpeechModel() }
+            .onAppear { microphones.refresh() }
+
+            SectionCaption(text: "После диктовки")
+            SettingsCard {
+                SettingsRow(
+                    icon: "wand.and.stars",
+                    title: "Обработка с ИИ",
+                    subtitle: cleanupSubtitle
+                ) {
+                    DictrToggle(isOn: $settings.cleanupEnabled)
+                }
+                if settings.cleanupEnabled {
+                    RowDivider()
+                    SettingsRow(icon: "cloud", title: "Провайдер", subtitle: "OpenAI-compatible endpoint") {
+                        MenuPill(
+                            title: settings.cleanupProvider.title,
+                            options: CleanupProviderPreset.allCases.map { ($0, $0.title) },
+                            selection: $settings.cleanupProvider
+                        )
+                    }
+                    .onChange(of: settings.cleanupProvider) { _, preset in
+                        settings.applyCleanupProvider(preset)
+                    }
+                    RowDivider()
+                    SettingsRow(icon: "link", title: "Base URL", subtitle: settings.cleanupBaseURL) {
+                        EmptyView()
+                    }
+                    TextField("https://openrouter.ai/api/v1", text: $settings.cleanupBaseURL)
+                        .textFieldStyle(.roundedBorder)
+                        .font(.dictrCallout)
+                        .padding(.horizontal, DictrTheme.rowPadH)
+                        .padding(.bottom, 8)
+                    SettingsRow(icon: "cpu", title: "Модель", subtitle: "Быстрые flash/mini/lite") {
+                        EmptyView()
+                    }
+                    TextField("google/gemini-2.5-flash-lite", text: $settings.cleanupModel)
+                        .textFieldStyle(.roundedBorder)
+                        .font(.dictrCallout)
+                        .padding(.horizontal, DictrTheme.rowPadH)
+                        .padding(.bottom, 8)
+                    SettingsRow(icon: "key.fill", title: "API-ключ", subtitle: keySubtitle) {
+                        EmptyView()
+                    }
+                    SecureField(settings.cleanupProvider.allowsEmptyKey ? "необязательно для Ollama" : "ключ провайдера", text: $apiKeyDraft)
+                        .textFieldStyle(.roundedBorder)
+                        .font(.dictrCallout)
+                        .padding(.horizontal, DictrTheme.rowPadH)
+                        .padding(.bottom, 8)
+                        .onAppear { apiKeyDraft = settings.cleanupAPIKey }
+                        .onChange(of: apiKeyDraft) { _, value in
+                            settings.cleanupAPIKey = value
+                        }
+                    RowDivider()
+                    SettingsRow(icon: "arrow.triangle.2.circlepath", title: "Режим", subtitle: settings.cleanupMode.subtitle) {
+                        MenuPill(
+                            title: settings.cleanupMode.title,
+                            options: CleanupMode.allCases.map { ($0, $0.title) },
+                            selection: $settings.cleanupMode
+                        )
+                    }
+                }
+            }
+
+            SectionCaption(text: "Обратная связь")
+            SettingsCard {
+                SettingsRow(icon: "speaker.wave.2.fill", title: "Звуки", subtitle: "Мягкий сигнал старта, стопа и отмены") {
+                    DictrToggle(isOn: $settings.soundsEnabled)
+                }
+                if settings.soundsEnabled {
+                    RowDivider()
+                    SettingsRow(icon: "speaker.wave.1.fill", title: "Громкость", subtitle: "\(Int(settings.soundVolume * 100))%") {
+                        Slider(value: $settings.soundVolume, in: 0...1, step: 0.05)
+                            .frame(width: 120)
+                    }
+                }
+            }
+            .onChange(of: settings.soundsEnabled) { _, value in SettingsStoreSnapshot.soundsEnabled = value }
+
+            SectionNote(text: settings.cleanupEnabled
+                ? "Распознавание локальное. При включённой обработке текст уходит на указанный сервер только для правки."
+                : "Речь превращается в текст на этом Mac, звук никуда не отправляется. Прежний буфер обмена восстанавливается после вставки.")
+        }
+        .onAppear {
+            SettingsStoreSnapshot.soundsEnabled = settings.soundsEnabled
+            SettingsStoreSnapshot.soundVolume = settings.soundVolume
+        }
+    }
+
+    private var tinyLanguageWarning: String? {
+        guard settings.modelChoice == .tinyasr,
+              TinyAsrEngine.languageCode(for: settings.locale, languageID: settings.languageID) == nil else { return nil }
+        return "tinyasr распознаёт только русский, английский и украинский"
+    }
+
+    private var modelSubtitle: String {
+        if let phase = model.modelPhase, !model.isModelReady {
+            return phase
+        }
+        return settings.modelChoice.subtitle
+    }
+
+    private var cleanupSubtitle: String {
+        var parts = ["Исправляет ошибки диктовки, сохраняя ваши слова"]
+        switch model.cleanupStatus {
+        case .idle: break
+        case .running: parts.append("сейчас правит…")
+        case .unchanged(let s): parts.append(String(format: "%.1f с · без изменений", s))
+        case .revised(let s): parts.append(String(format: "%.1f с · исправлено", s))
+        case .skipped(let reason): parts.append("пропуск: \(reason)")
+        case .failed(let reason): parts.append("ошибка: \(reason)")
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    private var keySubtitle: String {
+        settings.cleanupAPIKey.isEmpty
+            ? (settings.cleanupProvider.allowsEmptyKey ? "Ключ не нужен" : "Нужен для запросов")
+            : "Сохранён в Keychain"
+    }
+}
+
+private struct PermissionsCard: View {
+    @EnvironmentObject private var permissions: Permissions
+    @EnvironmentObject private var settings: SettingsStore
+
+    var body: some View {
+        SettingsCard {
+            PermissionRow(
+                icon: "mic.fill",
+                title: "Микрофон",
+                subtitle: "Чтобы слышать вас, пока зажата ⌥",
+                granted: permissions.snapshot.microphone
+            ) {
+                Task { await permissions.requestMicrophone() }
+            }
+            if settings.modelChoice == .apple {
+                RowDivider()
+                PermissionRow(
+                    icon: "text.bubble.fill",
+                    title: "Распознавание речи",
+                    subtitle: "Для модели Apple Speech",
+                    granted: permissions.snapshot.speech
+                ) {
+                    Task { await permissions.requestSpeech() }
+                }
+            }
+            RowDivider()
+            PermissionRow(
+                icon: "accessibility",
+                title: "Универсальный доступ",
+                subtitle: "Чтобы слышать ⌥ в любом приложении и вставлять текст",
+                granted: permissions.snapshot.accessibility
+            ) {
+                permissions.requestAccessibility()
+            }
+        }
+    }
+}
+
+private struct PermissionRow: View {
+    let icon: String
+    let title: String
+    let subtitle: String
+    let granted: Bool
+    let action: () -> Void
+
+    var body: some View {
+        SettingsRow(icon: icon, title: title, subtitle: granted ? "Разрешено" : subtitle) {
+            if granted {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 17))
+                    .foregroundStyle(DictrTheme.text)
+            } else {
+                Button("Разрешить", action: action)
+                    .buttonStyle(PillButtonStyle(primary: true))
+            }
+        }
+    }
+}

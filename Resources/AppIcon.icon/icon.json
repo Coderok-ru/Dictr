@@ -1,0 +1,45 @@
+{
+  "fill" : {
+    "automatic-gradient" : "extended-gray:1.00000,1.00000"
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "fill" : {
+            "linear-gradient" : [
+              "srgb:0.70000,0.55000,1.00000,1.00000",
+              "srgb:0.48000,0.30000,0.98000,1.00000"
+            ]
+          },
+          "image-name" : "Voice.svg",
+          "name" : "Voice"
+        },
+        {
+          "fill" : {
+            "linear-gradient" : [
+              "srgb:0.62000,0.45000,1.00000,1.00000",
+              "srgb:0.42000,0.25000,0.95000,1.00000"
+            ]
+          },
+          "image-name" : "Letter.svg",
+          "name" : "Letter"
+        }
+      ],
+      "lighting" : "individual",
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.25
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : [
+      "macOS"
+    ]
+  }
+}

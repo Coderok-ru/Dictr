@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>ru</string>
+	<key>CFBundleExecutable</key>
+	<string>Dictr</string>
+	<key>CFBundleIdentifier</key>
+	<string>app.dictr.mac</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Dictr</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Dictr записывает вашу речь, пока вы удерживаете клавишу ⌥, чтобы превращать её в текст.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Dictr использует распознавание речи на устройстве для живой диктовки в любом приложении.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Dictr вставляет распознанный текст в активное поле через сочетание ⌘V.</string>
+</dict>
+</plist>

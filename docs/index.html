@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru" data-type="software">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="page-type" content="software" />
+  <meta name="site-kind" content="software" />
+  <title>Dictr — диктовка для Mac</title>
+  <meta name="description" content="Зажмите ⌥, скажите — текст появится у курсора. Локальное распознавание на вашем Mac, без облачного ASR." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="site.css" />
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="brand" href="./">
+      <img src="assets/icon.png" width="36" height="36" alt="" />
+      <span>Dictr</span>
+    </a>
+    <nav>
+      <a href="#how">Как работает</a>
+      <a href="#privacy">Приватность</a>
+      <a href="https://github.com/Coderok-ru/Dictr">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" data-enter>
+      <div class="hero-copy">
+        <p class="eyebrow">Диктовка для macOS</p>
+        <h1>Dictr</h1>
+        <p class="lede">Зажмите <kbd>⌥</kbd> в любом приложении, скажите фразу — текст окажется у курсора. Без агента, без ВМ, без облачного распознавания по умолчанию.</p>
+        <div class="cta">
+          <a class="btn primary" id="download" href="https://github.com/Coderok-ru/Dictr/releases/latest/download/Dictr.dmg">Скачать для Mac</a>
+          <a class="btn ghost" href="https://github.com/Coderok-ru/Dictr/releases/latest">Все релизы</a>
+        </div>
+        <p class="meta" id="version-meta">Установщик — DMG из GitHub Releases. macOS 14+</p>
+      </div>
+      <div class="hero-stage" aria-hidden="true">
+        <div class="stage-glow"></div>
+        <div class="product">
+          <div class="menubar">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <strong>Dictr</strong>
+            <em>Готов — зажмите ⌥</em>
+          </div>
+          <div class="wave">
+            <svg viewBox="0 0 320 120" preserveAspectRatio="none">
+              <path class="wave-path" d="M0 60 Q 20 20 40 60 T 80 60 T 120 60 T 160 60 T 200 60 T 240 60 T 280 60 T 320 60" />
+            </svg>
+            <span class="keycap">⌥</span>
+          </div>
+          <div class="paste-line">Текст уже в поле ввода</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="panel">
+      <h2>Три жеста — и готово</h2>
+      <p class="support">Никаких окон в Dock. Dictr живёт в строке меню и слушает только когда вы держите Option.</p>
+      <ol class="steps">
+        <li>
+          <span>01</span>
+          <h3>Удерживайте ⌥</h3>
+          <p>Говорите в мессенджере, редакторе или браузере. Волна показывает, что запись идёт.</p>
+        </li>
+        <li>
+          <span>02</span>
+          <h3>Отпустите</h3>
+          <p>Весь распознанный текст вставляется разом. Можно диктовать длинные фразы.</p>
+        </li>
+        <li>
+          <span>03</span>
+          <h3>По желанию — правка ИИ</h3>
+          <p>Опционально: быстрая модель по вашему URL и ключу подчищает грамматику уже после вставки.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="shots">
+      <h2>Как это выглядит</h2>
+      <p class="support">Интерфейс в духе системных настроек Mac: спокойно, монохромно, без лишнего.</p>
+      <div class="shot-grid">
+        <figure class="shot">
+          <img src="assets/shot-home.svg" alt="Главная Dictr: статус готовности и жесты" width="880" height="560" />
+        </figure>
+        <figure class="shot">
+          <img src="assets/shot-dictation.svg" alt="Страница Диктовка: модель, язык, обработка с ИИ" width="880" height="560" />
+        </figure>
+      </div>
+    </section>
+
+    <section id="privacy" class="panel dark">
+      <h2>Речь остаётся на Mac</h2>
+      <p class="support">Apple Speech, tinyasr или Parakeet работают локально. Облако нужно только если вы сами включите «Обработку с ИИ» и укажете свой endpoint.</p>
+      <ul class="chips">
+        <li>Apple Speech</li>
+        <li>tinyasr en‑ru‑uk</li>
+        <li>Parakeet на Neural Engine</li>
+        <li>Автообновления из Releases</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Откуда брать приложение</h2>
+      <p class="support">Каждый пуш в <code>main</code> собирает Dictr на CI и публикует <strong>Dictr.dmg</strong> в GitHub Releases. Сайт и автообновление внутри приложения качают именно этот файл.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/Coderok-ru/Dictr/releases/latest/download/Dictr.dmg">Скачать Dictr.dmg</a>
+        <a class="btn ghost" href="https://github.com/Coderok-ru/Dictr">Исходники</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Dictr · MIT</span>
+    <span>Иконка и бренд — Dictr · вдохновлено открытым Dictator</span>
+  </footer>
+
+  <script>
+    fetch('./latest.json', { cache: 'no-store' })
+      .then((r) => r.ok ? r.json() : null)
+      .then((data) => {
+        if (!data) return;
+        const meta = document.getElementById('version-meta');
+        const btn = document.getElementById('download');
+        if (meta) meta.textContent = `Версия ${data.version} (build ${data.build}) · DMG из GitHub Releases · macOS 14+`;
+        if (btn && data.url) btn.href = data.url;
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
