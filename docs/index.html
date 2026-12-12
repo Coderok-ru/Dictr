@@ -1,213 +1,183 @@
 <!DOCTYPE html>
-<html lang="ru" data-type="software">
+<html lang="ru">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="page-type" content="software" />
-  <meta name="site-kind" content="software" />
   <meta name="theme-color" content="#262626" />
   <meta name="color-scheme" content="dark" />
   <title>Dictr — диктовка для Mac</title>
   <meta name="description" content="Зажмите ⌥ в любом приложении и говорите — текст появится у курсора. Локальная диктовка для macOS на основе открытого Dictator." />
-  <meta property="og:title" content="Dictr — диктовка для Mac" />
-  <meta property="og:description" content="Зажмите ⌥, скажите — текст у курсора. Без агента и без облака по умолчанию." />
-  <meta property="og:type" content="website" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="stylesheet" href="site.css" />
 </head>
 <body>
-  <div class="grain" aria-hidden="true"></div>
+  <div class="page">
+    <header class="top">
+      <a class="brand" href="./">
+        <img src="assets/icon.png" width="28" height="28" alt="" />
+        Dictr
+      </a>
+      <nav>
+        <a href="#origin">Откуда</a>
+        <a href="#how">Как работает</a>
+        <a href="#privacy">Приватность</a>
+        <a href="https://github.com/Coderok-ru/Dictr">GitHub</a>
+      </nav>
+    </header>
 
-  <header class="top">
-    <a class="brand" href="./">
-      <img src="assets/icon.png" width="28" height="28" alt="" />
-      <span>Dictr</span>
-    </a>
-    <nav class="nav">
-      <a href="#origin">Откуда</a>
-      <a href="#how">Как работает</a>
-      <a href="#privacy">Приватность</a>
-      <a href="https://github.com/Coderok-ru/Dictr">GitHub</a>
-    </nav>
-  </header>
+    <section class="hero">
+      <h1>Dictr</h1>
 
-  <main>
-    <section class="hero" data-enter>
-      <h1 class="hero-name">Dictr</h1>
-
-      <div class="feature-tabs" role="tablist" aria-label="Возможности">
-        <button class="ftab is-active" role="tab" aria-selected="true" data-tab="dictation" type="button">Диктовка</button>
-        <button class="ftab" role="tab" aria-selected="false" data-tab="local" type="button">Локально</button>
-        <button class="ftab" role="tab" aria-selected="false" data-tab="models" type="button">Модели</button>
-        <button class="ftab" role="tab" aria-selected="false" data-tab="key" type="button">⌥</button>
-        <button class="ftab" role="tab" aria-selected="false" data-tab="ai" type="button">ИИ-правка</button>
+      <div class="tabs" role="tablist" aria-label="Возможности">
+        <button class="tab is-on" type="button" data-tab="dictation">Диктовка</button>
+        <button class="tab" type="button" data-tab="local">Локально</button>
+        <button class="tab" type="button" data-tab="models">Модели</button>
+        <button class="tab" type="button" data-tab="key">⌥</button>
+        <button class="tab" type="button" data-tab="ai">ИИ-правка</button>
       </div>
 
-      <p class="hero-lede" id="tab-copy">Зажмите ⌥ в любом приложении и говорите. Текст появится у курсора.</p>
+      <p class="lede" id="tab-copy">Зажмите ⌥ в любом приложении и говорите. Текст появится у курсора.</p>
 
-      <div class="stage" aria-hidden="true">
-        <div class="laptop">
-          <div class="laptop-bezel">
-            <div class="app-window">
-              <aside class="app-side">
-                <div class="side-brand">
-                  <img src="assets/icon.png" width="22" height="22" alt="" />
-                  <strong>Dictr</strong>
-                </div>
-                <div class="side-search">Поиск</div>
-                <div class="side-nav">
-                  <span class="on">Главная</span>
-                  <span>Диктовка</span>
-                  <span>Обновления</span>
-                </div>
-                <div class="side-status">
-                  <i></i>
-                  <div>
-                    <b>Готов — зажмите ⌥</b>
-                    <small>Apple · Русский</small>
-                  </div>
-                </div>
-              </aside>
-              <div class="app-main">
-                <h2>Dictr</h2>
-                <p class="app-sub">Зажмите ⌥ — текст появится у курсора</p>
-                <div class="status-card">
-                  <i></i>
-                  <div>
-                    <b>Готов — зажмите ⌥</b>
-                    <small>Apple Speech · Русский</small>
-                  </div>
-                </div>
-                <div class="row-card">
-                  <div class="row">
-                    <div>
-                      <b>Удерживайте ⌥ и говорите</b>
-                      <small>Отпустите — текст вставится</small>
-                    </div>
-                    <span class="key">⌥</span>
-                  </div>
-                  <div class="row">
-                    <div>
-                      <b>Дважды нажмите ⌥</b>
-                      <small>Запись без удержания</small>
-                    </div>
-                    <span class="key">⌥⌥</span>
-                  </div>
-                </div>
-              </div>
+      <div class="window" aria-hidden="true">
+        <aside>
+          <div class="side-top">
+            <img src="assets/icon.png" width="20" height="20" alt="" />
+            <strong>Dictr</strong>
+          </div>
+          <div class="side-search">Поиск</div>
+          <p class="side-item is-on">Главная</p>
+          <p class="side-item">Диктовка</p>
+          <p class="side-item">Обновления</p>
+          <div class="side-foot">
+            <i></i>
+            <div>
+              <b>Готов — зажмите ⌥</b>
+              <span>Apple · Русский</span>
             </div>
           </div>
-          <div class="laptop-chin"></div>
-        </div>
-
-        <div class="hud">
-          <div class="hud-wave">
-            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </aside>
+        <div class="main">
+          <h2>Dictr</h2>
+          <p>Зажмите ⌥ — текст появится у курсора</p>
+          <div class="card status">
+            <i></i>
+            <div>
+              <b>Готов — зажмите ⌥</b>
+              <span>Apple Speech · Русский</span>
+            </div>
           </div>
+          <div class="card rows">
+            <div class="row">
+              <div>
+                <b>Удерживайте ⌥ и говорите</b>
+                <span>Отпустите — текст вставится</span>
+              </div>
+              <kbd>⌥</kbd>
+            </div>
+            <div class="row">
+              <div>
+                <b>Дважды нажмите ⌥</b>
+                <span>Запись без удержания</span>
+              </div>
+              <kbd>⌥⌥</kbd>
+            </div>
+          </div>
+        </div>
+        <div class="hud">
+          <div class="bars"><span></span><span></span><span></span><span></span><span></span></div>
           <div class="hud-key">⌥</div>
         </div>
       </div>
 
       <div class="cta">
-        <a class="btn primary" id="download" href="https://github.com/Coderok-ru/Dictr/releases/latest/download/Dictr.dmg">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5a.75.75 0 0 1 .75.75v6.19l2.22-2.22a.75.75 0 1 1 1.06 1.06l-3.5 3.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 0 1 1.06-1.06l2.22 2.22V2.25A.75.75 0 0 1 8 1.5ZM2.5 11.25a.75.75 0 0 1 .75-.75h9.5a.75.75 0 0 1 0 1.5H3.25a.75.75 0 0 1-.75-.75Z"/></svg>
-          Скачать
-        </a>
+        <a class="btn primary" id="download" href="https://github.com/Coderok-ru/Dictr/releases/latest/download/Dictr.dmg">Скачать</a>
         <a class="btn ghost" href="https://github.com/Coderok-ru/Dictr">Исходники</a>
       </div>
       <p class="meta" id="version-meta">Apple silicon · macOS 14 и новее</p>
     </section>
 
-    <section id="origin" class="band origin">
-      <p class="eyebrow">Откуда Dictr</p>
+    <section id="origin" class="section">
+      <p class="label">Откуда Dictr</p>
       <h2>Вырезанная диктовка из Dictator</h2>
-      <p class="support">
+      <p class="text">
         Dictr сделан на основе открытого
         <a href="https://macos.telegram.org/dictator/" rel="noopener">Dictator</a>
         от Telegram Messenger (MIT): тот же жест ⌥, та же идея «текст у курсора»,
         порт HUD и логики правки. Без агента, без Linux‑ВМ и без Telegram —
         только локальная диктовка в любом приложении на Mac.
       </p>
-      <div class="origin-links">
-        <a class="chip-link" href="https://macos.telegram.org/dictator/" rel="noopener">Официальный Dictator</a>
-        <a class="chip-link" href="https://github.com/TelegramMessenger/Dictator" rel="noopener">Dictator на GitHub</a>
-        <a class="chip-link" href="https://github.com/Coderok-ru/Dictr" rel="noopener">Dictr на GitHub</a>
+      <div class="links">
+        <a href="https://macos.telegram.org/dictator/" rel="noopener">Официальный Dictator</a>
+        <a href="https://github.com/TelegramMessenger/Dictator" rel="noopener">Dictator на GitHub</a>
+        <a href="https://github.com/Coderok-ru/Dictr" rel="noopener">Dictr на GitHub</a>
       </div>
     </section>
 
-    <section id="how" class="band">
-      <p class="eyebrow">Как это работает</p>
+    <section id="how" class="section">
+      <p class="label">Как это работает</p>
       <h2>Три жеста — и готово</h2>
-      <p class="support">Значок в строке меню. В Dock приложения нет. Dictr слушает только пока вы держите Option.</p>
+      <p class="text">Значок в строке меню. В Dock приложения нет. Dictr слушает только пока вы держите Option.</p>
       <ol class="steps">
         <li>
-          <span>1</span>
-          <h3>Удерживайте ⌥</h3>
-          <p>Говорите в мессенджере, редакторе или браузере. Волна в меню показывает запись.</p>
+          <strong>1 · Удерживайте ⌥</strong>
+          <span>Говорите в мессенджере, редакторе или браузере. Волна показывает запись.</span>
         </li>
         <li>
-          <span>2</span>
-          <h3>Отпустите</h3>
-          <p>Весь распознанный текст вставляется разом у курсора — без живой «летящей» строки.</p>
+          <strong>2 · Отпустите</strong>
+          <span>Весь текст вставляется разом у курсора.</span>
         </li>
         <li>
-          <span>3</span>
-          <h3>По желанию — ИИ</h3>
-          <p>Опциональная правка грамматики через ваш URL и ключ, уже после вставки.</p>
+          <strong>3 · По желанию — ИИ</strong>
+          <span>Правка грамматики через ваш URL и ключ после вставки.</span>
         </li>
       </ol>
     </section>
 
-    <section class="band shots">
-      <p class="eyebrow">Интерфейс</p>
+    <section class="section">
+      <p class="label">Интерфейс</p>
       <h2>Как в системных настройках</h2>
-      <p class="support">Спокойный монохром в духе Dictator: сайдбар, карточки, без лишнего.</p>
-      <div class="shot-grid">
-        <figure class="shot">
-          <img src="assets/shot-home.svg" alt="Главная Dictr" width="880" height="560" />
-        </figure>
-        <figure class="shot">
-          <img src="assets/shot-dictation.svg" alt="Страница Диктовка" width="880" height="560" />
-        </figure>
+      <p class="text">Спокойный монохром в духе Dictator: сайдбар, карточки, без лишнего.</p>
+      <div class="shots">
+        <img src="assets/shot-home.svg" alt="Главная Dictr" width="880" height="560" />
+        <img src="assets/shot-dictation.svg" alt="Страница Диктовка" width="880" height="560" />
       </div>
     </section>
 
-    <section id="privacy" class="band privacy">
-      <p class="eyebrow">Приватность</p>
-      <h2>Речь остаётся на Mac</h2>
-      <p class="support">
-        Apple Speech, tinyasr или Parakeet работают локально.
-        Облако нужно только если вы сами включите «Обработку с ИИ» и укажете свой endpoint.
-      </p>
-      <ul class="chips">
-        <li>Apple Speech</li>
-        <li>tinyasr en‑ru‑uk</li>
-        <li>Parakeet · Neural Engine</li>
-        <li>Автообновления из Releases</li>
-      </ul>
+    <section id="privacy" class="section">
+      <div class="panel">
+        <p class="label">Приватность</p>
+        <h2>Речь остаётся на Mac</h2>
+        <p class="text">
+          Apple Speech, tinyasr или Parakeet работают локально.
+          Облако нужно только если вы сами включите «Обработку с ИИ» и укажете свой endpoint.
+        </p>
+        <ul class="chips">
+          <li>Apple Speech</li>
+          <li>tinyasr en‑ru‑uk</li>
+          <li>Parakeet · Neural Engine</li>
+          <li>Автообновления из Releases</li>
+        </ul>
+      </div>
     </section>
 
-    <section class="band final">
+    <section class="section end">
       <h2>Скачайте Dictr</h2>
-      <p class="support">Установщик — <strong>Dictr.dmg</strong> из GitHub Releases. Тот же файл качает автообновление внутри приложения.</p>
+      <p class="text">Установщик — Dictr.dmg из GitHub Releases. Тот же файл качает автообновление внутри приложения.</p>
       <div class="cta">
         <a class="btn primary" href="https://github.com/Coderok-ru/Dictr/releases/latest/download/Dictr.dmg">Скачать Dictr.dmg</a>
         <a class="btn ghost" href="https://macos.telegram.org/dictator/" rel="noopener">Открыть Dictator</a>
       </div>
     </section>
-  </main>
 
-  <footer>
-    <div>
-      <strong>Dictr</strong> · MIT
-      <span>· на основе <a href="https://macos.telegram.org/dictator/" rel="noopener">Dictator</a></span>
-    </div>
-    <div class="foot-right">
-      <a href="https://github.com/Coderok-ru/Dictr">Исходники</a>
-      <a href="https://github.com/Coderok-ru/Dictr/releases/latest">Релизы</a>
-    </div>
-  </footer>
+    <footer>
+      <p><strong>Dictr</strong> · MIT · на основе <a href="https://macos.telegram.org/dictator/" rel="noopener">Dictator</a></p>
+      <p>
+        <a href="https://github.com/Coderok-ru/Dictr">Исходники</a>
+        <a href="https://github.com/Coderok-ru/Dictr/releases/latest">Релизы</a>
+      </p>
+    </footer>
+  </div>
 
   <script>
     const copies = {
@@ -218,24 +188,11 @@
       ai: "Опционально: быстрая модель по вашему URL подчищает грамматику, сохраняя ваши слова."
     };
 
-    const tabs = document.querySelectorAll(".ftab");
-    const copy = document.getElementById("tab-copy");
-    tabs.forEach((tab) => {
+    document.querySelectorAll(".tab").forEach((tab) => {
       tab.addEventListener("click", () => {
-        tabs.forEach((t) => {
-          t.classList.toggle("is-active", t === tab);
-          t.setAttribute("aria-selected", t === tab ? "true" : "false");
-        });
-        const key = tab.dataset.tab;
-        copy.style.opacity = "0";
-        copy.style.transform = "translateY(4px)";
-        requestAnimationFrame(() => {
-          setTimeout(() => {
-            copy.textContent = copies[key] || copies.dictation;
-            copy.style.opacity = "1";
-            copy.style.transform = "none";
-          }, 120);
-        });
+        document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("is-on", t === tab));
+        const el = document.getElementById("tab-copy");
+        el.textContent = copies[tab.dataset.tab] || copies.dictation;
       });
     });
 
@@ -245,9 +202,7 @@
         if (!data) return;
         const meta = document.getElementById("version-meta");
         const btn = document.getElementById("download");
-        if (meta) {
-          meta.textContent = `Версия ${data.version} · Apple silicon · macOS 14 и новее`;
-        }
+        if (meta) meta.textContent = `Версия ${data.version} · Apple silicon · macOS 14 и новее`;
         if (btn && data.url) btn.href = data.url;
       })
       .catch(() => {});
