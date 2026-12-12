@@ -5,22 +5,9 @@ struct HomePage: View {
     @EnvironmentObject private var permissions: Permissions
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var navigation: SettingsNavigation
-    @ObservedObject private var updater = UpdateService.shared
 
     private var status: DictrStatus {
         DictrStatus.make(model: model, permissions: permissions, settings: settings)
-    }
-
-    private var updateSubtitle: String {
-        switch updater.status {
-        case .idle: return "По умолчанию Dictr сам проверяет GitHub Releases"
-        case .checking: return "Проверяю…"
-        case .upToDate: return "У вас актуальная версия"
-        case .available(let info): return "Доступна \(info.version) — скачаю сама"
-        case .downloading(let p): return String(format: "Скачиваю… %.0f%%", p * 100)
-        case .installing: return "Устанавливаю и перезапущу…"
-        case .failed(let reason): return reason
-        }
     }
 
     var body: some View {
@@ -74,23 +61,93 @@ struct HomePage: View {
                 SettingsRow(icon: "power", title: "Открывать при входе в систему", subtitle: "Dictr работает в фоне, значок — в строке меню") {
                     DictrToggle(isOn: $settings.launchAtLogin)
                 }
+            }
+
+            SectionNote(text: "Речь превращается в текст на этом Mac, звук никуда не отправляется.")
+        }
+    }
+}
+
+struct UpdatesPage: View {
+    @EnvironmentObject private var settings: SettingsStore
+    @ObservedObject private var updater = UpdateService.shared
+
+    private var installedVersion: String {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
+        return "\(version) (\(build))"
+    }
+
+    private var statusSubtitle: String {
+        switch updater.status {
+        case .idle: return "Можно проверить вручную или оставить фоновую проверку"
+        case .checking: return "Проверяю GitHub Releases…"
+        case .upToDate: return "У вас актуальная версия"
+        case .available(let info): return "Доступна \(info.version) — можно установить"
+        case .downloading(let p): return String(format: "Скачиваю установщик… %.0f%%", p * 100)
+        case .installing: return "Устанавливаю и перезапущу Dictr…"
+        case .failed(let reason): return reason
+        }
+    }
+
+    var body: some View {
+        SettingsPage {
+            PageHeader(
+                icon: "arrow.down.circle",
+                title: "Обновления",
+                subtitle: "Установщик всегда берётся из GitHub Releases."
+            )
+
+            SettingsCard {
+                SettingsRow(
+                    icon: "app.badge",
+                    title: "Установленная версия",
+                    subtitle: installedVersion
+                )
                 RowDivider()
-                SettingsRow(icon: "arrow.down.circle", title: "Обновлять в фоне", subtitle: updateSubtitle) {
+                SettingsRow(
+                    icon: "arrow.triangle.2.circlepath",
+                    title: "Статус",
+                    subtitle: statusSubtitle
+                ) {
+                    statusAccessory
+                }
+            }
+
+            SectionCaption(text: "Автоматически")
+            SettingsCard {
+                SettingsRow(
+                    icon: "arrow.down.circle",
+                    title: "Обновлять в фоне",
+                    subtitle: "По умолчанию включено: Dictr сам проверяет релизы и ставит новую сборку"
+                ) {
                     DictrToggle(isOn: $settings.autoUpdateEnabled)
                 }
                 .onChange(of: settings.autoUpdateEnabled) { _, enabled in
                     if enabled { Task { await UpdateService.shared.check(interactive: false) } }
                 }
-                RowDivider()
-                SettingsRow(icon: "gearshape.arrow.triangle.2.circlepath", title: "Проверить обновления", subtitle: "Сейчас \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—")") {
-                    Button("Проверить") {
-                        Task { await UpdateService.shared.check(interactive: true) }
-                    }
-                    .buttonStyle(PillButtonStyle())
-                }
             }
 
-            SectionNote(text: "Речь превращается в текст на этом Mac, звук никуда не отправляется.")
+            SectionNote(text: "Файл Dictr.dmg скачивается с github.com/Coderok-ru/Dictr/releases. После установки приложение перезапустится само.")
+        }
+    }
+
+    @ViewBuilder
+    private var statusAccessory: some View {
+        switch updater.status {
+        case .available:
+            Button("Установить") {
+                Task { await UpdateService.shared.installAvailable() }
+            }
+            .buttonStyle(PillButtonStyle(primary: true))
+        case .downloading, .installing, .checking:
+            ProgressView()
+                .controlSize(.small)
+        default:
+            Button("Проверить") {
+                Task { await UpdateService.shared.check(interactive: true) }
+            }
+            .buttonStyle(PillButtonStyle())
         }
     }
 }

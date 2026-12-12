@@ -446,7 +446,7 @@ struct StatusPanelView: View {
         if case .available(let info) = updater.status {
             commands.append(PanelCommand(id: "update", symbol: "arrow.down.circle.fill", title: "Обновить до \(info.version)") { [close] in
                 close()
-                Task { await UpdateService.shared.installAvailable() }
+                SettingsWindowController.shared.show(.updates)
             })
         }
         commands.append(PanelCommand(id: "open", symbol: "macwindow", title: "Открыть Dictr", shortcut: "⌘,") { [close] in

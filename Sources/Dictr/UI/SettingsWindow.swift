@@ -4,6 +4,7 @@ import SwiftUI
 enum SettingsSection: String, CaseIterable, Identifiable {
     case overview
     case dictation
+    case updates
 
     var id: String { rawValue }
 
@@ -11,6 +12,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         switch self {
         case .overview: return "Главная"
         case .dictation: return "Диктовка"
+        case .updates: return "Обновления"
         }
     }
 
@@ -18,11 +20,12 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         switch self {
         case .overview: return "house.fill"
         case .dictation: return "waveform"
+        case .updates: return "arrow.down.circle"
         }
     }
 
     static let groups: [(title: String?, sections: [SettingsSection])] = [
-        (nil, [.overview, .dictation]),
+        (nil, [.overview, .dictation, .updates]),
     ]
 }
 
@@ -45,6 +48,8 @@ private struct SettingsSearchEntry: Identifiable {
         SettingsSearchEntry(title: "Микрофон", section: .dictation, keywords: "mic вход устройство"),
         SettingsSearchEntry(title: "Распознавание речи", section: .dictation, keywords: "speech разрешение"),
         SettingsSearchEntry(title: "Универсальный доступ", section: .dictation, keywords: "accessibility разрешение доступ"),
+        SettingsSearchEntry(title: "Обновления", section: .updates, keywords: "update upgrade версия скачать"),
+        SettingsSearchEntry(title: "Обновлять в фоне", section: .updates, keywords: "автообновление auto update"),
     ]
 
     static func results(for query: String) -> [SettingsSearchEntry] {
@@ -135,6 +140,7 @@ struct SettingsRootView: View {
                 switch navigation.section {
                 case .overview: HomePage()
                 case .dictation: DictationPage()
+                case .updates: UpdatesPage()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -243,6 +249,13 @@ private struct SettingsSidebar: View {
                 Spacer(minLength: 0)
                 if section == .dictation && status.kind == .needsPermissions {
                     Text("!")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(selected ? DictrTheme.accent : DictrTheme.accentText)
+                        .frame(minWidth: 18, minHeight: 18)
+                        .background(selected ? DictrTheme.accentText : DictrTheme.accent, in: Capsule())
+                }
+                if section == .updates, case .available = UpdateService.shared.status {
+                    Text("1")
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(selected ? DictrTheme.accent : DictrTheme.accentText)
                         .frame(minWidth: 18, minHeight: 18)
