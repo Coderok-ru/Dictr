@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+Disallow: /ROADMAP.md
+Disallow: /RESEARCH.md
+Disallow: /ARCHITECTURE.md
+Disallow: /latest.json
+
+Sitemap: https://coderok-ru.github.io/Dictr/sitemap.xml

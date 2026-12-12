@@ -5,11 +5,116 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#262626" />
   <meta name="color-scheme" content="dark" />
-  <title>Dictr — диктовка для Mac</title>
-  <meta name="description" content="Зажмите ⌥ в любом приложении и говорите — текст появится у курсора. Локальная диктовка для macOS на основе открытого Dictator." />
+  <title>Dictr — диктовка для Mac | голос в текст по ⌥</title>
+  <meta name="description" content="Dictr — бесплатная локальная диктовка для macOS. Зажмите ⌥ в любом приложении, скажите фразу — текст появится у курсора. Без облака по умолчанию. На основе открытого Dictator." />
+  <meta name="keywords" content="Dictr, диктовка Mac, диктовка macOS, голос в текст, speech to text Mac, Dictator, локальная диктовка, Option key dictation" />
+  <meta name="author" content="Coderok" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="googlebot" content="index, follow" />
+  <link rel="canonical" href="https://coderok-ru.github.io/Dictr/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="Dictr" />
+  <meta property="og:url" content="https://coderok-ru.github.io/Dictr/" />
+  <meta property="og:title" content="Dictr — диктовка для Mac" />
+  <meta property="og:description" content="Зажмите ⌥ — текст у курсора. Локальная диктовка для macOS без облака по умолчанию." />
+  <meta property="og:image" content="https://coderok-ru.github.io/Dictr/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Dictr — диктовка для Mac" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Dictr — диктовка для Mac" />
+  <meta name="twitter:description" content="Зажмите ⌥ — текст у курсора. Локальная диктовка для macOS." />
+  <meta name="twitter:image" content="https://coderok-ru.github.io/Dictr/assets/og.png" />
+
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/icon.png" />
   <link rel="stylesheet" href="site.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://coderok-ru.github.io/Dictr/#website",
+        "url": "https://coderok-ru.github.io/Dictr/",
+        "name": "Dictr",
+        "description": "Локальная диктовка для macOS: зажмите ⌥ — текст появится у курсора.",
+        "inLanguage": "ru-RU",
+        "publisher": { "@id": "https://coderok-ru.github.io/Dictr/#organization" }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://coderok-ru.github.io/Dictr/#organization",
+        "name": "Dictr",
+        "url": "https://coderok-ru.github.io/Dictr/",
+        "logo": "https://coderok-ru.github.io/Dictr/assets/icon.png"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://coderok-ru.github.io/Dictr/#app",
+        "name": "Dictr",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "macOS 14+",
+        "url": "https://coderok-ru.github.io/Dictr/",
+        "downloadUrl": "https://github.com/Coderok-ru/Dictr/releases/latest/download/Dictr.dmg",
+        "softwareVersion": "0.1.0",
+        "license": "https://opensource.org/licenses/MIT",
+        "description": "Локальная диктовка для Mac: удерживайте Option, говорите — текст вставляется у курсора. Без агента и без облачного ASR по умолчанию.",
+        "image": "https://coderok-ru.github.io/Dictr/assets/og.png",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "isBasedOn": "https://macos.telegram.org/dictator/",
+        "codeRepository": "https://github.com/Coderok-ru/Dictr"
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://coderok-ru.github.io/Dictr/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Что такое Dictr?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Dictr — бесплатная локальная диктовка для macOS. Зажмите ⌥ в любом приложении, скажите фразу — текст появится у курсора."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Уходит ли голос в облако?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "По умолчанию нет. Apple Speech, tinyasr и Parakeet работают на Mac. Облако нужно только если вы сами включите «Обработку с ИИ»."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Связан ли Dictr с Dictator?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Да. Dictr — вырезанная локальная диктовка на основе открытого Dictator от Telegram Messenger (MIT), без агента и без Linux-ВМ."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Как скачать Dictr?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Скачайте Dictr.dmg из GitHub Releases: https://github.com/Coderok-ru/Dictr/releases/latest/download/Dictr.dmg. Нужны Apple silicon и macOS 14+."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <div class="page">
@@ -21,12 +126,14 @@
       <nav>
         <a href="#origin">Откуда</a>
         <a href="#how">Как работает</a>
+        <a href="#faq">Вопросы</a>
         <a href="#privacy">Приватность</a>
         <a href="https://github.com/Coderok-ru/Dictr">GitHub</a>
       </nav>
     </header>
 
     <section class="hero">
+      <p class="hero-kicker">Диктовка для macOS</p>
       <h1>Dictr</h1>
 
       <div class="tabs" role="tablist" aria-label="Возможности">
@@ -139,8 +246,31 @@
       <h2>Как в системных настройках</h2>
       <p class="text">Спокойный монохром в духе Dictator: сайдбар, карточки, без лишнего.</p>
       <div class="shots">
-        <img src="assets/shot-home.svg" alt="Главная Dictr" width="880" height="560" />
-        <img src="assets/shot-dictation.svg" alt="Страница Диктовка" width="880" height="560" />
+        <img src="assets/shot-home.svg" alt="Окно настроек Dictr: главная страница со статусом готовности и жестами ⌥" width="880" height="560" loading="lazy" />
+        <img src="assets/shot-dictation.svg" alt="Настройки диктовки Dictr: модель распознавания, язык и обработка с ИИ" width="880" height="560" loading="lazy" />
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <p class="label">Вопросы</p>
+      <h2>Частые вопросы про Dictr</h2>
+      <div class="faq">
+        <details open>
+          <summary>Что такое Dictr?</summary>
+          <p>Бесплатная локальная диктовка для Mac: зажмите ⌥ в любом приложении, скажите фразу — текст появится у курсора. Без агента и без окна в Dock.</p>
+        </details>
+        <details>
+          <summary>Уходит ли голос в облако?</summary>
+          <p>По умолчанию нет. Apple Speech, tinyasr и Parakeet работают на устройстве. Облако нужно только если вы сами включите «Обработку с ИИ» и укажете свой endpoint.</p>
+        </details>
+        <details>
+          <summary>Чем Dictr отличается от Dictator?</summary>
+          <p>Dictr — вырезанная диктовка на основе открытого Dictator (MIT): тот же жест ⌥ и идея «текст у курсора», но без Telegram-агента и без Linux‑ВМ.</p>
+        </details>
+        <details>
+          <summary>Какие требования?</summary>
+          <p>Apple silicon, macOS 14 или новее, разрешения микрофона и Универсального доступа. Скачайте Dictr.dmg из GitHub Releases.</p>
+        </details>
       </div>
     </section>
 
