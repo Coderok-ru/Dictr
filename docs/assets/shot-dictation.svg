@@ -1,29 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560" fill="none">
-  <rect width="880" height="560" rx="20" fill="#0F0F11"/>
-  <rect x="24" y="24" width="200" height="512" rx="14" fill="#171719"/>
-  <text x="48" y="64" fill="#F4F4F2" font-family="IBM Plex Sans, Arial" font-size="18" font-weight="600">Dictr</text>
-  <text x="56" y="111" fill="#8C8C8A" font-family="IBM Plex Sans, Arial" font-size="13">Главная</text>
-  <rect x="40" y="128" width="168" height="36" rx="8" fill="#2A2A2C"/>
-  <text x="56" y="151" fill="#F4F4F2" font-family="IBM Plex Sans, Arial" font-size="13">Диктовка</text>
-  <text x="260" y="78" fill="#F4F4F2" font-family="IBM Plex Sans, Arial" font-size="34" font-weight="600">Диктовка</text>
-  <text x="260" y="110" fill="#8C8C8A" font-family="IBM Plex Sans, Arial" font-size="14">Модель, язык и обработка после вставки</text>
-  <text x="260" y="152" fill="#F4F4F2" font-family="IBM Plex Sans, Arial" font-size="13" font-weight="500">После диктовки</text>
-  <rect x="252" y="168" width="580" height="72" rx="14" fill="#171719"/>
-  <rect x="272" y="186" width="28" height="28" rx="7" fill="#2A2A2C"/>
-  <text x="279" y="205" fill="#F4F4F2" font-family="IBM Plex Sans, Arial" font-size="14">✦</text>
-  <text x="314" y="196" fill="#F4F4F2" font-family="IBM Plex Sans, Arial" font-size="14" font-weight="600">Обработка с ИИ</text>
-  <text x="314" y="216" fill="#8C8C8A" font-family="IBM Plex Sans, Arial" font-size="12">Исправляет ошибки, сохраняя ваши слова</text>
-  <rect x="748" y="192" width="48" height="28" rx="14" fill="#F4F4F2"/>
-  <circle cx="772" cy="206" r="10" fill="#0F0F11"/>
-  <text x="260" y="280" fill="#F4F4F2" font-family="IBM Plex Sans, Arial" font-size="13" font-weight="500">Речь</text>
-  <rect x="252" y="296" width="580" height="168" rx="14" fill="#171719"/>
-  <text x="280" y="336" fill="#F4F4F2" font-family="IBM Plex Sans, Arial" font-size="14">Модель</text>
-  <text x="280" y="356" fill="#8C8C8A" font-family="IBM Plex Sans, Arial" font-size="12">Системная модель Apple на устройстве</text>
-  <rect x="680" y="324" width="120" height="28" rx="14" fill="#2A2A2C"/>
-  <text x="716" y="343" fill="#F4F4F2" font-family="IBM Plex Sans, Arial" font-size="12">Apple</text>
-  <line x1="280" y1="380" x2="800" y2="380" stroke="#2A2A2C"/>
-  <text x="280" y="412" fill="#F4F4F2" font-family="IBM Plex Sans, Arial" font-size="14">Язык</text>
-  <text x="280" y="432" fill="#8C8C8A" font-family="IBM Plex Sans, Arial" font-size="12">Русский</text>
-  <rect x="680" y="400" width="120" height="28" rx="14" fill="#2A2A2C"/>
-  <text x="708" y="419" fill="#F4F4F2" font-family="IBM Plex Sans, Arial" font-size="12">Русский</text>
+  <rect width="880" height="560" rx="20" fill="#111111"/>
+  <rect x="24" y="24" width="200" height="512" rx="14" fill="#171717"/>
+  <text x="48" y="64" fill="#FFFFFF" font-family="-apple-system, system-ui, Arial" font-size="18" font-weight="600">Dictr</text>
+  <text x="56" y="111" fill="#A8A8A8" font-family="-apple-system, system-ui, Arial" font-size="13">Главная</text>
+  <rect x="40" y="128" width="168" height="36" rx="8" fill="#2A2A2A"/>
+  <text x="56" y="151" fill="#FFFFFF" font-family="-apple-system, system-ui, Arial" font-size="13">Диктовка</text>
+  <text x="56" y="192" fill="#A8A8A8" font-family="-apple-system, system-ui, Arial" font-size="13">Обновления</text>
+  <text x="260" y="78" fill="#FFFFFF" font-family="-apple-system, system-ui, Arial" font-size="34" font-weight="700">Диктовка</text>
+  <text x="260" y="110" fill="#A8A8A8" font-family="-apple-system, system-ui, Arial" font-size="14">Модель, язык и обработка после вставки</text>
+  <text x="260" y="152" fill="#FFFFFF" font-family="-apple-system, system-ui, Arial" font-size="13" font-weight="500">После диктовки</text>
+  <rect x="252" y="168" width="580" height="72" rx="14" fill="#1A1A1A"/>
+  <rect x="272" y="186" width="28" height="28" rx="7" fill="#2A2A2A"/>
+  <text x="279" y="205" fill="#FFFFFF" font-family="-apple-system, system-ui, Arial" font-size="14">✦</text>
+  <text x="314" y="196" fill="#FFFFFF" font-family="-apple-system, system-ui, Arial" font-size="14" font-weight="600">Обработка с ИИ</text>
+  <text x="314" y="216" fill="#7A7A7A" font-family="-apple-system, system-ui, Arial" font-size="12">Исправляет ошибки, сохраняя ваши слова</text>
+  <rect x="748" y="192" width="48" height="28" rx="14" fill="#F0F0F0"/>
+  <circle cx="772" cy="206" r="10" fill="#111111"/>
+  <text x="260" y="280" fill="#FFFFFF" font-family="-apple-system, system-ui, Arial" font-size="13" font-weight="500">Речь</text>
+  <rect x="252" y="296" width="580" height="168" rx="14" fill="#1A1A1A"/>
+  <text x="280" y="336" fill="#FFFFFF" font-family="-apple-system, system-ui, Arial" font-size="14">Модель</text>
+  <text x="280" y="356" fill="#7A7A7A" font-family="-apple-system, system-ui, Arial" font-size="12">Системная модель Apple на устройстве</text>
+  <rect x="680" y="324" width="120" height="28" rx="14" fill="#2A2A2A"/>
+  <text x="716" y="343" fill="#FFFFFF" font-family="-apple-system, system-ui, Arial" font-size="12">Apple</text>
+  <line x1="280" y1="380" x2="800" y2="380" stroke="#2A2A2A"/>
+  <text x="280" y="412" fill="#FFFFFF" font-family="-apple-system, system-ui, Arial" font-size="14">Язык</text>
+  <text x="280" y="432" fill="#7A7A7A" font-family="-apple-system, system-ui, Arial" font-size="12">Русский</text>
+  <rect x="680" y="400" width="120" height="28" rx="14" fill="#2A2A2A"/>
+  <text x="708" y="419" fill="#FFFFFF" font-family="-apple-system, system-ui, Arial" font-size="12">Русский</text>
 </svg>
