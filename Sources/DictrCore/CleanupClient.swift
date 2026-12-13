@@ -40,6 +40,19 @@ public struct CleanupClient: Sendable {
         self.usePrediction = usePrediction
     }
 
+    /// Короткий запрос, чтобы проверить URL, ключ и модель из настроек.
+    public func testConnection() async throws {
+        let reply = try await complete(
+            system: "You only reply with the single word OK.",
+            user: "ping",
+            prediction: nil
+        )
+        let normalized = reply.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        guard normalized.contains("OK") || !reply.isEmpty else {
+            throw CleanupClientError.emptyResponse
+        }
+    }
+
     public func complete(system: String, user: String, prediction: String? = nil) async throws -> String {
         let root = baseURL.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         guard let url = URL(string: root + "/chat/completions") else {

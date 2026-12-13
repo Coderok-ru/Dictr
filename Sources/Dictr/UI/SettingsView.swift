@@ -1,4 +1,5 @@
 import AppKit
+import DictrCore
 import ServiceManagement
 import SwiftUI
 
@@ -169,6 +170,7 @@ struct DictationPage: View {
     @EnvironmentObject private var model: AppModel
     @ObservedObject private var microphones = MicrophoneStore.shared
     @State private var apiKeyDraft = ""
+    @State private var connectionTest: ConnectionTestState = .idle
 
     var body: some View {
         SettingsPage {
@@ -314,7 +316,25 @@ struct DictationPage: View {
                         .onAppear { apiKeyDraft = settings.cleanupAPIKey }
                         .onChange(of: apiKeyDraft) { _, value in
                             settings.cleanupAPIKey = value
+                            connectionTest = .idle
                         }
+                    RowDivider()
+                    SettingsRow(
+                        icon: "antenna.radiowaves.left.and.right",
+                        title: "Подключение",
+                        subtitle: connectionTestSubtitle
+                    ) {
+                        if case .testing = connectionTest {
+                            ProgressView()
+                                .controlSize(.small)
+                        } else {
+                            Button("Проверить") {
+                                Task { await runConnectionTest() }
+                            }
+                            .buttonStyle(PillButtonStyle(primary: true))
+                            .disabled(connectionTestBlocked)
+                        }
+                    }
                     RowDivider()
                     SettingsRow(icon: "arrow.triangle.2.circlepath", title: "Режим", subtitle: settings.cleanupMode.subtitle) {
                         MenuPill(
@@ -325,6 +345,9 @@ struct DictationPage: View {
                     }
                 }
             }
+            .onChange(of: settings.cleanupBaseURL) { _, _ in connectionTest = .idle }
+            .onChange(of: settings.cleanupModel) { _, _ in connectionTest = .idle }
+            .onChange(of: settings.cleanupProvider) { _, _ in connectionTest = .idle }
 
             SectionCaption(text: "Обратная связь")
             SettingsCard {
@@ -385,6 +408,56 @@ struct DictationPage: View {
             ? (settings.cleanupProvider.allowsEmptyKey ? "Ключ не нужен" : "Нужен для запросов")
             : "Сохранён в Keychain"
     }
+
+    private var connectionTestSubtitle: String {
+        switch connectionTest {
+        case .idle:
+            return "Отправит короткий запрос на ваш endpoint"
+        case .testing:
+            return "Стучусь к серверу…"
+        case .ok(let detail):
+            return detail
+        case .failed(let reason):
+            return reason
+        }
+    }
+
+    private var connectionTestBlocked: Bool {
+        if case .testing = connectionTest { return true }
+        if settings.cleanupBaseURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return true }
+        if settings.cleanupModel.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return true }
+        if settings.cleanupAPIKey.isEmpty, !settings.cleanupProvider.allowsEmptyKey { return true }
+        return false
+    }
+
+    @MainActor
+    private func runConnectionTest() async {
+        connectionTest = .testing
+        settings.cleanupAPIKey = apiKeyDraft
+        let snapshot = settings.cleanupSnapshot()
+        let started = Date()
+        do {
+            let client = CleanupClient(
+                baseURL: snapshot.baseURL,
+                apiKey: snapshot.apiKey.isEmpty ? "ollama" : snapshot.apiKey,
+                model: snapshot.model,
+                timeout: min(snapshot.timeout, 20),
+                usePrediction: false
+            )
+            try await client.testConnection()
+            let ms = Date().timeIntervalSince(started) * 1000
+            connectionTest = .ok(String(format: "Ответ есть · %.0f мс · модель доступна", ms))
+        } catch {
+            connectionTest = .failed(error.localizedDescription)
+        }
+    }
+}
+
+private enum ConnectionTestState: Equatable {
+    case idle
+    case testing
+    case ok(String)
+    case failed(String)
 }
 
 private struct SpareModelRow: View {

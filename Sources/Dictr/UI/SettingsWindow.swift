@@ -49,6 +49,7 @@ private struct SettingsSearchEntry: Identifiable {
         SettingsSearchEntry(title: "Язык диктовки", section: .dictation, keywords: "language русский english"),
         SettingsSearchEntry(title: "Звуки", section: .dictation, keywords: "сигнал звук sound"),
         SettingsSearchEntry(title: "Обработка с ИИ", section: .dictation, keywords: "cleanup ai llm openrouter ключ правка"),
+        SettingsSearchEntry(title: "Проверить подключение", section: .dictation, keywords: "тест connection api endpoint"),
         SettingsSearchEntry(title: "Микрофон", section: .dictation, keywords: "mic вход устройство"),
         SettingsSearchEntry(title: "Распознавание речи", section: .dictation, keywords: "speech разрешение"),
         SettingsSearchEntry(title: "Универсальный доступ", section: .dictation, keywords: "accessibility разрешение доступ"),
