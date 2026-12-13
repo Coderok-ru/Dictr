@@ -5,6 +5,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     case overview
     case dictation
     case updates
+    case about
 
     var id: String { rawValue }
 
@@ -13,6 +14,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .overview: return "Главная"
         case .dictation: return "Диктовка"
         case .updates: return "Обновления"
+        case .about: return "О программе"
         }
     }
 
@@ -21,11 +23,12 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .overview: return "house.fill"
         case .dictation: return "waveform"
         case .updates: return "arrow.down.circle"
+        case .about: return "info.circle"
         }
     }
 
     static let groups: [(title: String?, sections: [SettingsSection])] = [
-        (nil, [.overview, .dictation, .updates]),
+        (nil, [.overview, .dictation, .updates, .about]),
     ]
 }
 
@@ -51,6 +54,8 @@ private struct SettingsSearchEntry: Identifiable {
         SettingsSearchEntry(title: "Универсальный доступ", section: .dictation, keywords: "accessibility разрешение доступ"),
         SettingsSearchEntry(title: "Обновления", section: .updates, keywords: "update upgrade версия скачать"),
         SettingsSearchEntry(title: "Обновлять в фоне", section: .updates, keywords: "автообновление auto update"),
+        SettingsSearchEntry(title: "О программе", section: .about, keywords: "about автор coderok dictator любиченко"),
+        SettingsSearchEntry(title: "Автор", section: .about, keywords: "андрей любиченко coderok студия"),
     ]
 
     static func results(for query: String) -> [SettingsSearchEntry] {
@@ -142,6 +147,7 @@ struct SettingsRootView: View {
                 case .overview: HomePage()
                 case .dictation: DictationPage()
                 case .updates: UpdatesPage()
+                case .about: AboutPage()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

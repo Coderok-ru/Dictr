@@ -46,11 +46,22 @@ final class DictrAppDelegate: NSObject, NSApplicationDelegate {
         false // Dictr всегда остаётся работать в фоне
     }
 
+    @objc func showAbout(_ sender: Any?) {
+        SettingsWindowController.shared.show(.about)
+    }
+
     /// Строка меню не видна (accessory-приложение), но её сочетания работают в окне Dictr.
     private static func makeMainMenu() -> NSMenu {
         let main = NSMenu()
 
         let appMenu = NSMenu()
+        let about = appMenu.addItem(
+            withTitle: "О программе",
+            action: #selector(DictrAppDelegate.showAbout(_:)),
+            keyEquivalent: ""
+        )
+        about.target = NSApp.delegate
+        appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Закрыть окно", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         appMenu.addItem(withTitle: "Выйти из Dictr", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let appItem = NSMenuItem()

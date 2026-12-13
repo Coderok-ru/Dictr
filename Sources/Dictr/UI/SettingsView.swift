@@ -1,3 +1,4 @@
+import AppKit
 import ServiceManagement
 import SwiftUI
 
@@ -498,5 +499,107 @@ private struct PermissionRow: View {
                     .buttonStyle(PillButtonStyle(primary: true))
             }
         }
+    }
+}
+
+struct AboutPage: View {
+    private var versionLabel: String {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
+        return "\(version) (\(build))"
+    }
+
+    var body: some View {
+        SettingsPage {
+            PageHeader(
+                icon: "info.circle",
+                title: "О программе",
+                subtitle: "Что такое Dictr, откуда он и кто его делает"
+            )
+
+            SettingsCard {
+                SettingsRow(
+                    icon: "waveform",
+                    title: "Dictr",
+                    subtitle: "Локальная диктовка для Mac: зажмите ⌥ в любом приложении, скажите фразу — текст появится у курсора. Без окна в Dock, речь по умолчанию остаётся на устройстве."
+                )
+                RowDivider()
+                SettingsRow(
+                    icon: "app.badge",
+                    title: "Версия",
+                    subtitle: versionLabel
+                )
+            }
+
+            SectionCaption(text: "Откуда")
+            SettingsCard {
+                SettingsRow(
+                    icon: "arrow.triangle.branch",
+                    title: "На основе Dictator",
+                    subtitle: "Открытый Dictator от Telegram Messenger (MIT): тот же жест ⌥ и идея «текст у курсора». В Dictr — только диктовка, без агента, без Linux‑ВМ и без Telegram."
+                ) {
+                    Button("Dictator") { open("https://macos.telegram.org/dictator/") }
+                        .buttonStyle(PillButtonStyle())
+                }
+                RowDivider()
+                SettingsRow(
+                    icon: "chevron.left.forwardslash.chevron.right",
+                    title: "Исходники",
+                    subtitle: "Код Dictr открыт на GitHub под MIT."
+                ) {
+                    Button("GitHub") { open("https://github.com/Coderok-ru/Dictr") }
+                        .buttonStyle(PillButtonStyle())
+                }
+            }
+
+            SectionCaption(text: "Для чего")
+            SettingsCard {
+                SettingsRow(
+                    icon: "text.cursor",
+                    title: "Писать голосом везде",
+                    subtitle: "Мессенджеры, редакторы, браузер — Dictr вставляет текст туда, где стоит курсор. Удержание ⌥ записывает, отпускание вставляет; двойной ⌥ — запись без удержания."
+                )
+                RowDivider()
+                SettingsRow(
+                    icon: "lock.shield",
+                    title: "Приватность по умолчанию",
+                    subtitle: "Apple Speech, tinyasr и Parakeet работают на Mac. Облако нужно только если вы сами включите «Обработку с ИИ»."
+                )
+            }
+
+            SectionCaption(text: "Автор")
+            SettingsCard {
+                SettingsRow(
+                    icon: "person.fill",
+                    title: "Андрей Любиченко",
+                    subtitle: "Основатель Coderok, Санкт‑Петербург. В коммерческой разработке с 2015 года. Сайты, мобильные приложения, CRM и нативные Mac‑приложения на Swift — от идеи до продакшена."
+                )
+                RowDivider()
+                SettingsRow(
+                    icon: "building.2",
+                    title: "Coderok",
+                    subtitle: "Небольшая команда разработки: сайты, приложения и CRM. Работаем как ИП Любиченко Андрей Анатольевич."
+                ) {
+                    Button("coderok.ru") { open("https://coderok.ru") }
+                        .buttonStyle(PillButtonStyle(primary: true))
+                }
+                RowDivider()
+                SettingsRow(
+                    icon: "envelope",
+                    title: "Связь",
+                    subtitle: "info@coderok.ru · Telegram @coderok_official · +7 (999) 221‑33‑83"
+                ) {
+                    Button("Написать") { open("mailto:info@coderok.ru") }
+                        .buttonStyle(PillButtonStyle())
+                }
+            }
+
+            SectionNote(text: "Сайт Dictr: coderok-ru.github.io/Dictr · Студия: coderok.ru")
+        }
+    }
+
+    private func open(_ raw: String) {
+        guard let url = URL(string: raw) else { return }
+        NSWorkspace.shared.open(url)
     }
 }

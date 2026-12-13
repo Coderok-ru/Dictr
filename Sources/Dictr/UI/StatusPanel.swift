@@ -453,6 +453,10 @@ struct StatusPanelView: View {
             close()
             SettingsWindowController.shared.show(.overview)
         })
+        commands.append(PanelCommand(id: "about", symbol: "info.circle", title: "О программе") { [close] in
+            close()
+            SettingsWindowController.shared.show(.about)
+        })
         return commands
     }
 
