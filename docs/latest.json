@@ -2,7 +2,7 @@
   "version": "0.1.1",
   "build": 6,
   "url": "https://github.com/Coderok-ru/Dictr/releases/latest/download/Dictr.dmg",
-  "notes": "0.1.1 (6): entitlement микрофона + корректный AVAudioApplication status — тумблер в Системных настройках наконец совпадает с Dictr.",
-  "published_at": "2026-12-13T05:36:42Z",
+  "notes": "## Исправление микрофона - Добавлен entitlement `com.apple.security.device.audio-input` (нужен на новых macOS) - Статус разрешения читается через `AVAudioApplication`, а не только `AVCaptureDevice`  После установки один раз проверьте тумбле",
+  "published_at": "2026-12-13T05:36:50Z",
   "download_url_tag": "https://github.com/Coderok-ru/Dictr/releases/download/v0.1.1.6/Dictr.dmg"
 }
