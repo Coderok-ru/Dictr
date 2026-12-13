@@ -1,3 +1,4 @@
+import ServiceManagement
 import SwiftUI
 
 struct HomePage: View {
@@ -58,8 +59,17 @@ struct HomePage: View {
 
             SectionCaption(text: "Запуск")
             SettingsCard {
-                SettingsRow(icon: "power", title: "Открывать при входе в систему", subtitle: "Dictr работает в фоне, значок — в строке меню") {
+                SettingsRow(
+                    icon: "power",
+                    title: "Открывать при входе в систему",
+                    subtitle: "Dictr сам стартует после входа в macOS и сидит в строке меню"
+                ) {
                     DictrToggle(isOn: $settings.launchAtLogin)
+                }
+                .onChange(of: settings.launchAtLogin) { _, enabled in
+                    if enabled, SMAppService.mainApp.status == .requiresApproval {
+                        SMAppService.openSystemSettingsLoginItems()
+                    }
                 }
             }
 

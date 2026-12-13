@@ -1,9 +1,8 @@
 name: Build and Release
 
-# Пуш в main → сборка Dictr.dmg → GitHub Releases (оттуда качает сайт и автообновление).
+# Только вручную: пуш в main больше не гоняет тяжёлую сборку (релизы делаем локально / workflow_dispatch).
+# Сайт и latest.json синхронизирует workflow «Sync latest.json from Release» при publish.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

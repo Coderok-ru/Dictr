@@ -326,16 +326,44 @@
       });
     });
 
-    fetch("./latest.json", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!data) return;
-        const meta = document.getElementById("version-meta");
-        const btn = document.getElementById("download");
-        if (meta) meta.textContent = `Версия ${data.version} · Apple silicon · macOS 14 и новее`;
-        if (btn && data.url) btn.href = data.url;
-      })
-      .catch(() => {});
+    (async function syncVersionFromRelease() {
+      const meta = document.getElementById("version-meta");
+      const btn = document.getElementById("download");
+      const apply = (version, build, url) => {
+        const label = build ? `${version} (${build})` : version;
+        if (meta && version) meta.textContent = `Версия ${label} · Apple silicon · macOS 14 и новее`;
+        if (btn && url) btn.href = url;
+      };
+
+      // 1) Всегда тянем актуальный GitHub Release — сайт не отстаёт от релизов.
+      try {
+        const res = await fetch(
+          "https://api.github.com/repos/Coderok-ru/Dictr/releases/latest",
+          { headers: { Accept: "application/vnd.github+json" }, cache: "no-store" }
+        );
+        if (res.ok) {
+          const rel = await res.json();
+          const raw = String(rel.tag_name || "").replace(/^v/, "");
+          const parts = raw.split(".");
+          const version = parts.slice(0, 3).join(".");
+          const build = parts.length > 3 ? parts[3] : "";
+          const asset = (rel.assets || []).find((a) => String(a.name).endsWith(".dmg"));
+          const url =
+            (asset && asset.browser_download_url) ||
+            "https://github.com/Coderok-ru/Dictr/releases/latest/download/Dictr.dmg";
+          apply(version, build, url);
+          return;
+        }
+      } catch (_) {}
+
+      // 2) Запасной канал — docs/latest.json (Pages / автообновление приложения).
+      try {
+        const res = await fetch("./latest.json", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        apply(data.version, data.build, data.url);
+      } catch (_) {}
+    })();
   </script>
 </body>
 </html>

@@ -1,0 +1,67 @@
+name: Sync latest.json from Release
+
+# Опубликованный GitHub Release → docs/latest.json → Pages.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Write docs/latest.json from latest release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh release view --json tagName,publishedAt,body > /tmp/release.json
+          python3 <<'PY'
+          import json, os
+          from pathlib import Path
+
+          rel = json.loads(Path("/tmp/release.json").read_text())
+          repo = os.environ["REPO"]
+          tag = rel["tagName"]
+          raw = tag[1:] if tag.startswith("v") else tag
+          parts = raw.split(".")
+          version = ".".join(parts[:3]) if len(parts) >= 3 else raw
+          build = int(parts[3]) if len(parts) > 3 and parts[3].isdigit() else 0
+          body = (rel.get("body") or "").strip().replace("\n", " ")
+          notes = (body[:240] if body else f"{version} ({build})")
+          data = {
+              "version": version,
+              "build": build,
+              "url": f"https://github.com/{repo}/releases/latest/download/Dictr.dmg",
+              "notes": notes,
+              "published_at": rel.get("publishedAt") or "",
+              "download_url_tag": f"https://github.com/{repo}/releases/download/{tag}/Dictr.dmg",
+          }
+          Path("docs/latest.json").write_text(
+              json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(data, ensure_ascii=False, indent=2))
+          PY
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/latest.json
+          if git diff --staged --quiet; then
+            echo "latest.json already up to date"
+          else
+            TAG="$(gh release view --json tagName -q .tagName)"
+            git commit -m "chore: sync latest.json from ${TAG}"
+            git push origin main
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

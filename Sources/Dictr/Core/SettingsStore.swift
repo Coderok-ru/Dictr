@@ -225,6 +225,8 @@ final class SettingsStore: ObservableObject {
             launchAtLogin = defaults.bool(forKey: "launchAtLogin")
         }
         SettingsStoreSnapshot.soundVolume = soundVolume
+        // didSet не вызывается из init — регистрируем Login Item явно.
+        applyLaunchAtLogin()
     }
 
     func applyCleanupProvider(_ preset: CleanupProviderPreset) {
@@ -252,8 +254,13 @@ final class SettingsStore: ObservableObject {
     func applyLaunchAtLogin() {
         do {
             if launchAtLogin {
-                if SMAppService.mainApp.status != .enabled {
+                let status = SMAppService.mainApp.status
+                if status != .enabled {
                     try SMAppService.mainApp.register()
+                }
+                // macOS 13+: после register иногда нужен тумблер в «Объекты входа».
+                if SMAppService.mainApp.status == .requiresApproval {
+                    SMAppService.openSystemSettingsLoginItems()
                 }
             } else if SMAppService.mainApp.status == .enabled {
                 try SMAppService.mainApp.unregister()
@@ -262,7 +269,11 @@ final class SettingsStore: ObservableObject {
             // При запуске из временной папки без подписи регистрация может быть отклонена —
             // не сбрасываем выбор пользователя, просто логируем в консоль.
             NSLog("Dictr: SMAppService error: \(error.localizedDescription)")
+            if launchAtLogin, SMAppService.mainApp.status == .requiresApproval {
+                SMAppService.openSystemSettingsLoginItems()
+            }
         }
+        defaults.set(launchAtLogin, forKey: "launchAtLogin")
     }
 
     var locale: Locale {
