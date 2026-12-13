@@ -429,7 +429,7 @@ private struct PermissionsCard: View {
             PermissionRow(
                 icon: "mic.fill",
                 title: "Микрофон",
-                subtitle: "Чтобы слышать вас, пока зажата ⌥",
+                subtitle: "Чтобы слышать вас, пока зажата ⌥. Если диалог не появляется — включите Dictr в Системных настройках.",
                 granted: permissions.snapshot.microphone
             ) {
                 Task { await permissions.requestMicrophone() }
@@ -449,7 +449,7 @@ private struct PermissionsCard: View {
             PermissionRow(
                 icon: "accessibility",
                 title: "Универсальный доступ",
-                subtitle: "Чтобы слышать ⌥ в любом приложении и вставлять текст",
+                subtitle: "Нужен ручной тумблер в Системных настройках → Конфиденциальность → Универсальный доступ.",
                 granted: permissions.snapshot.accessibility
             ) {
                 permissions.requestAccessibility()
@@ -472,7 +472,7 @@ private struct PermissionRow: View {
                     .font(.system(size: 17))
                     .foregroundStyle(DictrTheme.text)
             } else {
-                Button("Разрешить", action: action)
+                Button("Открыть настройки", action: action)
                     .buttonStyle(PillButtonStyle(primary: true))
             }
         }

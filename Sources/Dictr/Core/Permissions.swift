@@ -20,7 +20,11 @@ struct PermissionSnapshot: Equatable {
     }
 
     func grantedCount(for model: SpeechModelChoice) -> Int {
-        [microphone, model == .apple ? speech : false, accessibility].filter { $0 }.count
+        var count = 0
+        if microphone { count += 1 }
+        if model == .apple, speech { count += 1 }
+        if accessibility { count += 1 }
+        return count
     }
 }
 
@@ -32,6 +36,14 @@ final class Permissions: ObservableObject {
 
     private init() {
         refresh()
+        // Singleton живёт весь процесс — observer не снимаем.
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.refresh() }
+        }
     }
 
     func refresh() {
@@ -43,30 +55,84 @@ final class Permissions: ObservableObject {
     }
 
     func requestMicrophone() async -> Bool {
-        let granted = await AVCaptureDevice.requestAccess(for: .audio)
-        refresh()
-        return granted
+        let status = AVCaptureDevice.authorizationStatus(for: .audio)
+        switch status {
+        case .authorized:
+            refresh()
+            return true
+        case .notDetermined:
+            let granted = await AVCaptureDevice.requestAccess(for: .audio)
+            refresh()
+            if !granted { openMicrophoneSettings() }
+            return granted
+        case .denied, .restricted:
+            openMicrophoneSettings()
+            refresh()
+            return false
+        @unknown default:
+            openMicrophoneSettings()
+            refresh()
+            return false
+        }
     }
 
     func requestSpeech() async -> Bool {
-        let granted = await withCheckedContinuation { continuation in
-            SFSpeechRecognizer.requestAuthorization { status in
-                continuation.resume(returning: status == .authorized)
+        let status = SFSpeechRecognizer.authorizationStatus()
+        switch status {
+        case .authorized:
+            refresh()
+            return true
+        case .notDetermined:
+            let granted = await withCheckedContinuation { continuation in
+                SFSpeechRecognizer.requestAuthorization { status in
+                    continuation.resume(returning: status == .authorized)
+                }
             }
+            refresh()
+            if !granted { openSpeechSettings() }
+            return granted
+        case .denied, .restricted:
+            openSpeechSettings()
+            refresh()
+            return false
+        @unknown default:
+            openSpeechSettings()
+            refresh()
+            return false
         }
-        refresh()
-        return granted
     }
 
     func requestAccessibility() {
+        // Диалог macOS показывается один раз. Дальше — только ручной тумблер в настройках.
         let key = "AXTrustedCheckOptionPrompt" as CFString
-        _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
+        let trusted = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
         refresh()
+        if !trusted {
+            openAccessibilitySettings()
+        }
+    }
+
+    func openMicrophoneSettings() {
+        openPrivacyPane("Privacy_Microphone")
+    }
+
+    func openSpeechSettings() {
+        openPrivacyPane("Privacy_SpeechRecognition")
     }
 
     func openAccessibilitySettings() {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-            NSWorkspace.shared.open(url)
+        openPrivacyPane("Privacy_Accessibility")
+    }
+
+    private func openPrivacyPane(_ anchor: String) {
+        let candidates = [
+            "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?\(anchor)",
+            "x-apple.systempreferences:com.apple.preference.security?\(anchor)",
+        ]
+        for raw in candidates {
+            if let url = URL(string: raw), NSWorkspace.shared.open(url) {
+                return
+            }
         }
     }
 

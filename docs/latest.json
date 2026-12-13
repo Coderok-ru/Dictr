@@ -1,8 +1,8 @@
 {
   "version": "0.1.1",
-  "build": 2,
+  "build": 3,
   "url": "https://github.com/Coderok-ru/Dictr/releases/latest/download/Dictr.dmg",
-  "notes": "0.1.1: Apple основная модель, запасные по желанию, стилизованный DMG. CI macOS отменяется — релиз собран локально.",
-  "published_at": "2026-12-13T05:07:57Z",
-  "download_url_tag": "https://github.com/Coderok-ru/Dictr/releases/download/v0.1.1.2/Dictr.dmg"
+  "notes": "0.1.1 (3): одна копия в /Applications, кнопки разрешений открывают Системные настройки, стилизованный DMG.",
+  "published_at": "2026-12-13T05:11:42Z",
+  "download_url_tag": "https://github.com/Coderok-ru/Dictr/releases/download/v0.1.1.3/Dictr.dmg"
 }
