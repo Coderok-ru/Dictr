@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сборка Dictr.app → подпись (Developer ID если есть) → DMG → опциональная нотаризация.
+# Сборка Dictr.app → подпись (Developer ID если есть) → стилизованный DMG → опциональная нотаризация.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -10,7 +10,8 @@ cd "$ROOT"
 APP="$ROOT/build/Dictr.app"
 STAGE="$ROOT/build/dmg-stage"
 DMG="$ROOT/build/Dictr.dmg"
-VOL="Dictr"
+BG="$ROOT/Resources/dmg/background.png"
+VOLICON="$APP/Contents/Resources/AppIcon.icns"
 
 # Для раздачи предпочтителен Developer ID Application (стабильный TCC + Gatekeeper).
 DIST_IDENTITY="${DIST_CODESIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null | grep -v CSSMERR | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -n 1)}"
@@ -24,17 +25,44 @@ else
   echo "    Задайте DIST_CODESIGN_IDENTITY='Developer ID Application: …' для релиза."
 fi
 
+echo "==> Фон DMG…"
+swift "$ROOT/scripts/make-dmg-background.swift" "$BG"
+
 echo "==> DMG…"
 rm -rf "$STAGE" "$DMG"
 mkdir -p "$STAGE"
 cp -R "$APP" "$STAGE/Dictr.app"
-ln -s /Applications "$STAGE/Applications"
 
-hdiutil create \
-  -volname "$VOL" \
-  -srcfolder "$STAGE" \
-  -ov -format UDZO \
-  "$DMG" >/dev/null
+CREATE_DMG="$(command -v create-dmg || true)"
+if [ -z "$CREATE_DMG" ] && [ -x /opt/homebrew/bin/create-dmg ]; then
+  CREATE_DMG=/opt/homebrew/bin/create-dmg
+fi
+
+if [ -n "$CREATE_DMG" ]; then
+  # Стилизованное окно: тёмный фон Dictr, иконка тома, стрелка «в Программы».
+  "$CREATE_DMG" \
+    --volname "Dictr" \
+    --volicon "$VOLICON" \
+    --background "$BG" \
+    --window-pos 200 120 \
+    --window-size 660 400 \
+    --icon-size 128 \
+    --text-size 12 \
+    --icon "Dictr.app" 170 155 \
+    --hide-extension "Dictr.app" \
+    --app-drop-link 490 155 \
+    --overwrite \
+    "$DMG" \
+    "$STAGE"
+else
+  echo "==> create-dmg не найден — простой DMG без оформления (brew install create-dmg)"
+  ln -s /Applications "$STAGE/Applications"
+  hdiutil create \
+    -volname "Dictr" \
+    -srcfolder "$STAGE" \
+    -ov -format UDZO \
+    "$DMG" >/dev/null
+fi
 
 rm -rf "$STAGE"
 echo "==> Готово: $DMG"

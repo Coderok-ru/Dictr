@@ -30,6 +30,14 @@ final class ParakeetEngine: @unchecked Sendable {
         }
     }
 
+    /// Модель уже лежит в кэше FluidAudio — можно сразу выбрать без кнопки «Скачать».
+    static func isCached(_ version: AsrModelVersion) -> Bool {
+        AsrModels.modelsExist(
+            at: AsrModels.defaultCacheDirectory(for: version),
+            version: version
+        )
+    }
+
     func ensureModel() async throws {
         let (existing, targetVersion) = lock.withLock { (cachedModels, version) }
         if existing != nil, cachedVersion == targetVersion { return }

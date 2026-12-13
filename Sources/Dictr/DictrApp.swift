@@ -149,33 +149,23 @@ final class AppModel: ObservableObject {
         Task { [weak self] in
             guard let self else { return }
             let settings = SettingsStore.shared
+            settings.normalizeModelChoice()
             SoundPlayer.shared.prepare()
             isModelReady = false
-            modelDownloadProgress = nil
-            modelPhase = "Готовлю модель…"
+            clearModelProgress(phase: "Готовлю модель…")
             switch Engine(settings.modelChoice) {
             case .parakeet:
                 if let version = settings.modelChoice.parakeetVersion {
                     parakeet.setVersion(version)
                 }
-                parakeet.onDownloadProgress = { [weak self] fraction in
-                    Task { @MainActor in
-                        self?.modelDownloadProgress = fraction
-                        self?.modelPhase = fraction < 1
-                            ? String(format: "Скачиваю Parakeet… %.0f%%", fraction * 100)
-                            : "Грею Parakeet…"
-                    }
-                }
-                modelPhase = "Проверяю Parakeet…"
+                observeParakeetDownload(title: "Parakeet")
+                modelPhase = "Загружаю Parakeet…"
                 do {
                     try await parakeet.ensureModel()
                     modelPhase = "Грею Parakeet…"
                     await parakeet.prepare()
                 } catch {
-                    lastError = error.localizedDescription
-                    modelPhase = nil
-                    modelDownloadProgress = nil
-                    isModelReady = false
+                    fallBackToApple(after: error)
                     return
                 }
             case .tinyasr:
@@ -183,9 +173,7 @@ final class AppModel: ObservableObject {
                 do {
                     try await tinyasr.ensureRunning()
                 } catch {
-                    lastError = error.localizedDescription
-                    modelPhase = nil
-                    isModelReady = false
+                    fallBackToApple(after: error)
                     return
                 }
             case .apple:
@@ -193,10 +181,74 @@ final class AppModel: ObservableObject {
                 try? await speech.ensureModel(for: settings.locale)
                 await speech.prepare(locale: settings.locale)
             }
-            modelDownloadProgress = nil
-            modelPhase = nil
-            isModelReady = true
+            markModelReady()
         }
+    }
+
+    /// Скачать/поставить запасную модель и сделать её доступной для выбора.
+    func installSpareModel(_ choice: SpeechModelChoice) {
+        guard choice.isSpare else { return }
+        Task { [weak self] in
+            guard let self else { return }
+            let settings = SettingsStore.shared
+            isModelReady = false
+            clearModelProgress()
+            lastError = nil
+            do {
+                if choice == .tinyasr {
+                    modelPhase = "Ставлю tinyasr…"
+                    try await tinyasr.ensureRunning()
+                } else if let version = choice.parakeetVersion {
+                    parakeet.setVersion(version)
+                    observeParakeetDownload(title: choice.shortTitle)
+                    modelPhase = "Скачиваю \(choice.shortTitle)…"
+                    try await parakeet.ensureModel()
+                    await parakeet.prepare()
+                } else {
+                    return
+                }
+                settings.markSpareEnabled(choice)
+                settings.useModel(choice)
+                markModelReady()
+            } catch {
+                lastError = error.localizedDescription
+                clearModelProgress()
+                isModelReady = settings.selectableModels.contains(settings.modelChoice)
+                if !isModelReady {
+                    settings.modelChoice = .apple
+                    refreshSpeechModel()
+                }
+            }
+        }
+    }
+
+    private func observeParakeetDownload(title: String) {
+        parakeet.onDownloadProgress = { [weak self] fraction in
+            Task { @MainActor in
+                self?.modelDownloadProgress = fraction
+                self?.modelPhase = fraction < 1
+                    ? String(format: "Скачиваю %@… %.0f%%", title, fraction * 100)
+                    : "Грею \(title)…"
+            }
+        }
+    }
+
+    private func clearModelProgress(phase: String? = nil) {
+        modelDownloadProgress = nil
+        modelPhase = phase
+    }
+
+    private func markModelReady() {
+        modelDownloadProgress = nil
+        modelPhase = nil
+        isModelReady = true
+    }
+
+    private func fallBackToApple(after error: Error) {
+        lastError = error.localizedDescription
+        clearModelProgress()
+        isModelReady = false
+        SettingsStore.shared.modelChoice = .apple
     }
 
     func beginDictation() {

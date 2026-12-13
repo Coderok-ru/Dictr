@@ -196,12 +196,18 @@ struct DictationPage: View {
 
             SectionCaption(text: "Речь")
             SettingsCard {
-                SettingsRow(icon: "text.bubble.fill", title: "Модель", subtitle: modelSubtitle) {
-                    MenuPill(
-                        title: settings.modelChoice.shortTitle,
-                        options: SpeechModelChoice.allCases.map { ($0, $0.title) },
-                        selection: $settings.modelChoice
-                    )
+                SettingsRow(icon: "text.bubble.fill", title: "Сейчас", subtitle: modelSubtitle) {
+                    if settings.selectableModels.count > 1 {
+                        MenuPill(
+                            title: settings.modelChoice.shortTitle,
+                            options: settings.selectableModels.map { ($0, $0.title) },
+                            selection: $settings.modelChoice
+                        )
+                    } else {
+                        Text("Apple · основная")
+                            .font(.dictrBody)
+                            .foregroundStyle(DictrTheme.secondary)
+                    }
                 }
                 if let progress = model.modelDownloadProgress {
                     ProgressView(value: progress)
@@ -229,6 +235,16 @@ struct DictationPage: View {
             .onChange(of: settings.modelChoice) { _, _ in model.refreshSpeechModel() }
             .onChange(of: settings.languageID) { _, _ in model.refreshSpeechModel() }
             .onAppear { microphones.refresh() }
+
+            SectionCaption(text: "Запасные модели")
+            SettingsCard {
+                ForEach(SpeechModelChoice.spareCases) { spare in
+                    if spare != SpeechModelChoice.spareCases.first {
+                        RowDivider()
+                    }
+                    SpareModelRow(choice: spare)
+                }
+            }
 
             SectionCaption(text: "После диктовки")
             SettingsCard {
@@ -326,6 +342,9 @@ struct DictationPage: View {
         if let phase = model.modelPhase, !model.isModelReady {
             return phase
         }
+        if settings.modelChoice == .apple {
+            return "Основная модель Apple. Запасные ставятся ниже — по желанию."
+        }
         return settings.modelChoice.subtitle
     }
 
@@ -346,6 +365,58 @@ struct DictationPage: View {
         settings.cleanupAPIKey.isEmpty
             ? (settings.cleanupProvider.allowsEmptyKey ? "Ключ не нужен" : "Нужен для запросов")
             : "Сохранён в Keychain"
+    }
+}
+
+private struct SpareModelRow: View {
+    let choice: SpeechModelChoice
+    @EnvironmentObject private var settings: SettingsStore
+    @EnvironmentObject private var model: AppModel
+
+    private var isSelected: Bool { settings.modelChoice == choice }
+    private var isEnabled: Bool { settings.isSpareEnabled(choice) }
+    private var isBusy: Bool {
+        model.modelDownloadProgress != nil || (model.modelPhase != nil && !model.isModelReady)
+    }
+
+    var body: some View {
+        SettingsRow(icon: spareIcon, title: choice.title, subtitle: spareSubtitle) {
+            accessory
+        }
+    }
+
+    private var spareIcon: String {
+        switch choice {
+        case .tinyasr: return "cpu"
+        case .parakeetV3, .parakeetUltra: return "bolt.horizontal.circle.fill"
+        case .apple: return "text.bubble.fill"
+        }
+    }
+
+    private var spareSubtitle: String {
+        if isSelected, let phase = model.modelPhase, !model.isModelReady {
+            return phase
+        }
+        guard isEnabled else { return choice.subtitle }
+        return isSelected
+            ? "Установлена · сейчас используется"
+            : "Установлена · можно выбрать выше"
+    }
+
+    @ViewBuilder
+    private var accessory: some View {
+        if isSelected {
+            Text("Используется")
+                .font(.dictrBody)
+                .foregroundStyle(DictrTheme.secondary)
+        } else if isEnabled {
+            Button("Выбрать") { settings.useModel(choice) }
+                .buttonStyle(PillButtonStyle())
+        } else {
+            Button(choice.installButtonTitle) { model.installSpareModel(choice) }
+                .buttonStyle(PillButtonStyle(primary: true))
+                .disabled(isBusy)
+        }
     }
 }
 

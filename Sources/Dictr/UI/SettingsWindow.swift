@@ -41,7 +41,8 @@ private struct SettingsSearchEntry: Identifiable {
     } + [
         SettingsSearchEntry(title: "Открывать при входе в систему", section: .overview, keywords: "автозапуск запуск логин login"),
         SettingsSearchEntry(title: "Сочетание клавиш", section: .dictation, keywords: "option alt ⌥ клавиша удержание hotkey"),
-        SettingsSearchEntry(title: "Модель распознавания", section: .dictation, keywords: "parakeet tinyasr apple speech движок engine"),
+        SettingsSearchEntry(title: "Модель распознавания", section: .dictation, keywords: "parakeet tinyasr apple speech движок engine запасная основная"),
+        SettingsSearchEntry(title: "Запасные модели", section: .dictation, keywords: "скачать установить parakeet tinyasr"),
         SettingsSearchEntry(title: "Язык диктовки", section: .dictation, keywords: "language русский english"),
         SettingsSearchEntry(title: "Звуки", section: .dictation, keywords: "сигнал звук sound"),
         SettingsSearchEntry(title: "Обработка с ИИ", section: .dictation, keywords: "cleanup ai llm openrouter ключ правка"),

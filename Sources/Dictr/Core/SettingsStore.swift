@@ -11,12 +11,18 @@ enum SpeechModelChoice: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// Запасная: ставится отдельно, в меню выбора появляется после установки.
+    var isSpare: Bool { self != .apple }
+
+    /// Все запасные модели (без основной Apple).
+    static var spareCases: [SpeechModelChoice] { allCases.filter(\.isSpare) }
+
     var title: String {
         switch self {
-        case .apple: return "Apple Speech (встроенная)"
-        case .tinyasr: return "tinyasr (русский, английский, украинский)"
-        case .parakeetV3: return "Parakeet v3 (многоязычная)"
-        case .parakeetUltra: return "Parakeet Ultra (точнее, многоязычная)"
+        case .apple: return "Apple Speech"
+        case .tinyasr: return "tinyasr"
+        case .parakeetV3: return "Parakeet v3"
+        case .parakeetUltra: return "Parakeet Ultra"
         }
     }
 
@@ -31,10 +37,18 @@ enum SpeechModelChoice: String, CaseIterable, Identifiable {
 
     var subtitle: String {
         switch self {
-        case .apple: return "Системная модель Apple, работает на устройстве"
-        case .tinyasr: return "Точная модель для русского, английского и украинского, ~40 МБ внутри Dictr, работает на процессоре"
-        case .parakeetV3: return "Быстрое локальное распознавание на Neural Engine (~600 МБ)"
-        case .parakeetUltra: return "Повышенная точность на Neural Engine (~600 МБ)"
+        case .apple: return "Основная · системная модель Apple на устройстве"
+        case .tinyasr: return "Запасная · русский, английский, украинский · уже внутри Dictr (~40 МБ)"
+        case .parakeetV3: return "Запасная · многоязычная на Neural Engine · скачать ~600 МБ"
+        case .parakeetUltra: return "Запасная · точнее, многоязычная на Neural Engine · скачать ~600 МБ"
+        }
+    }
+
+    var installButtonTitle: String {
+        switch self {
+        case .apple: return ""
+        case .tinyasr: return "Установить"
+        case .parakeetV3, .parakeetUltra: return "Скачать"
         }
     }
 
@@ -84,6 +98,36 @@ final class SettingsStore: ObservableObject {
 
     @Published var modelChoice: SpeechModelChoice {
         didSet { defaults.set(modelChoice.rawValue, forKey: "modelChoice") }
+    }
+
+    /// Сырые id запасных моделей, которые пользователь уже поставил и может выбрать.
+    @Published private(set) var enabledSpares: Set<String> {
+        didSet { defaults.set(Array(enabledSpares).sorted(), forKey: "enabledSpares") }
+    }
+
+    /// Что можно выбрать прямо сейчас: Apple + установленные запасные.
+    var selectableModels: [SpeechModelChoice] {
+        [.apple] + SpeechModelChoice.spareCases.filter { isSpareEnabled($0) }
+    }
+
+    func isSpareEnabled(_ choice: SpeechModelChoice) -> Bool {
+        !choice.isSpare || enabledSpares.contains(choice.rawValue)
+    }
+
+    func markSpareEnabled(_ choice: SpeechModelChoice) {
+        guard choice.isSpare else { return }
+        enabledSpares = enabledSpares.union([choice.rawValue])
+    }
+
+    func useModel(_ choice: SpeechModelChoice) {
+        guard selectableModels.contains(choice) else { return }
+        modelChoice = choice
+    }
+
+    /// Если сохранённая модель больше недоступна — возвращаем Apple.
+    func normalizeModelChoice() {
+        guard !selectableModels.contains(modelChoice) else { return }
+        modelChoice = .apple
     }
 
     @Published var languageID: String {
@@ -146,7 +190,17 @@ final class SettingsStore: ObservableObject {
     }
 
     private init() {
-        modelChoice = defaults.string(forKey: "modelChoice").flatMap(SpeechModelChoice.init(rawValue:)) ?? .apple
+        var spares = Set(defaults.stringArray(forKey: "enabledSpares") ?? [])
+        // Уже скачанный Parakeet считаем установленным без повторной кнопки.
+        for spare in SpeechModelChoice.spareCases {
+            if let version = spare.parakeetVersion, ParakeetEngine.isCached(version) {
+                spares.insert(spare.rawValue)
+            }
+        }
+        enabledSpares = spares
+        let saved = defaults.string(forKey: "modelChoice").flatMap(SpeechModelChoice.init(rawValue:)) ?? .apple
+        let canUseSaved = saved == .apple || spares.contains(saved.rawValue)
+        modelChoice = canUseSaved ? saved : .apple
         languageID = defaults.string(forKey: "languageID") ?? "auto"
         soundsEnabled = defaults.object(forKey: "soundsEnabled") as? Bool ?? true
         soundVolume = defaults.object(forKey: "soundVolume") as? Double ?? 0.45
