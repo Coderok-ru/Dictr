@@ -17,16 +17,16 @@
 	<key>CFBundleShortVersionString</key>
 	<string>0.1.1</string>
 	<key>CFBundleVersion</key>
-	<string>8</string>
+	<string>9</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>14.0</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Dictr вставляет распознанный текст в активное поле через сочетание ⌘V.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Dictr записывает вашу речь, пока вы удерживаете клавишу ⌥, чтобы превращать её в текст.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Dictr использует распознавание речи на устройстве для живой диктовки в любом приложении.</string>
-	<key>NSAppleEventsUsageDescription</key>
-	<string>Dictr вставляет распознанный текст в активное поле через сочетание ⌘V.</string>
 </dict>
 </plist>

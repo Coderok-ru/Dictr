@@ -320,20 +320,38 @@ struct DictationPage: View {
                         }
                     RowDivider()
                     SettingsRow(
-                        icon: "antenna.radiowaves.left.and.right",
+                        icon: connectionTestIcon,
                         title: "Подключение",
                         subtitle: connectionTestSubtitle
                     ) {
-                        if case .testing = connectionTest {
-                            ProgressView()
-                                .controlSize(.small)
-                        } else {
-                            Button("Проверить") {
-                                Task { await runConnectionTest() }
+                        HStack(spacing: 8) {
+                            if case .ok = connectionTest {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.system(size: 18, weight: .semibold))
+                                    .foregroundStyle(DictrTheme.green)
+                                    .accessibilityLabel("Тест прошёл")
+                            } else if case .failed = connectionTest {
+                                Image(systemName: "xmark.circle.fill")
+                                    .font(.system(size: 18, weight: .semibold))
+                                    .foregroundStyle(DictrTheme.red)
+                                    .accessibilityLabel("Тест не прошёл")
                             }
-                            .buttonStyle(PillButtonStyle(primary: true))
-                            .disabled(connectionTestBlocked)
+                            if case .testing = connectionTest {
+                                ProgressView()
+                                    .controlSize(.small)
+                            } else {
+                                Button("Проверить") {
+                                    Task { await runConnectionTest() }
+                                }
+                                .buttonStyle(PillButtonStyle(primary: true))
+                                .disabled(connectionTestBlocked)
+                            }
                         }
+                    }
+                    if case .ok(let detail) = connectionTest {
+                        ConnectionTestBanner(kind: .ok, text: "Тест прошёл · \(detail)")
+                    } else if case .failed(let reason) = connectionTest {
+                        ConnectionTestBanner(kind: .failed, text: reason)
                     }
                     RowDivider()
                     SettingsRow(icon: "arrow.triangle.2.circlepath", title: "Режим", subtitle: settings.cleanupMode.subtitle) {
@@ -409,16 +427,25 @@ struct DictationPage: View {
             : "Сохранён в Keychain"
     }
 
+    private var connectionTestIcon: String {
+        switch connectionTest {
+        case .idle: return "antenna.radiowaves.left.and.right"
+        case .testing: return "arrow.triangle.2.circlepath"
+        case .ok: return "checkmark.seal.fill"
+        case .failed: return "exclamationmark.triangle.fill"
+        }
+    }
+
     private var connectionTestSubtitle: String {
         switch connectionTest {
         case .idle:
-            return "Отправит короткий запрос на ваш endpoint"
+            return "Короткий запрос к endpoint — результат сразу под строкой"
         case .testing:
             return "Стучусь к серверу…"
-        case .ok(let detail):
-            return detail
-        case .failed(let reason):
-            return reason
+        case .ok:
+            return "Сервер ответил, модель доступна"
+        case .failed:
+            return "Не удалось достучаться — смотрите причину ниже"
         }
     }
 
@@ -446,9 +473,15 @@ struct DictationPage: View {
             )
             try await client.testConnection()
             let ms = Date().timeIntervalSince(started) * 1000
-            connectionTest = .ok(String(format: "Ответ есть · %.0f мс · модель доступна", ms))
+            connectionTest = .ok(String(format: "%.0f мс", ms))
+            if SettingsStoreSnapshot.soundsEnabled {
+                SoundPlayer.shared.play("stop")
+            }
         } catch {
             connectionTest = .failed(error.localizedDescription)
+            if SettingsStoreSnapshot.soundsEnabled {
+                SoundPlayer.shared.play("cancel")
+            }
         }
     }
 }
@@ -458,6 +491,34 @@ private enum ConnectionTestState: Equatable {
     case testing
     case ok(String)
     case failed(String)
+}
+
+private struct ConnectionTestBanner: View {
+    enum Kind { case ok, failed }
+    let kind: Kind
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: kind == .ok ? "checkmark.circle.fill" : "xmark.octagon.fill")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(kind == .ok ? DictrTheme.green : DictrTheme.red)
+            Text(kind == .ok ? "Тест прошёл" : "Тест не прошёл")
+                .font(.dictrSubheadline)
+                .foregroundStyle(kind == .ok ? DictrTheme.green : DictrTheme.red)
+            Text(text)
+                .font(.dictrCallout)
+                .foregroundStyle(DictrTheme.text)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, DictrTheme.rowPadH)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            (kind == .ok ? DictrTheme.green : DictrTheme.red).opacity(0.12)
+        )
+    }
 }
 
 private struct SpareModelRow: View {

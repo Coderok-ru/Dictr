@@ -1,8 +1,8 @@
 {
   "version": "0.1.1",
-  "build": 8,
+  "build": 9,
   "url": "https://github.com/Coderok-ru/Dictr/releases/latest/download/Dictr.dmg",
-  "notes": "0.1.1 (8): кнопка «Проверить» подключение к ИИ в настройках диктовки.",
-  "published_at": "2026-12-13T05:51:04Z",
-  "download_url_tag": "https://github.com/Coderok-ru/Dictr/releases/download/v0.1.1.8/Dictr.dmg"
+  "notes": "0.1.1 (9): заметный результат теста ИИ — зелёная галочка / красный баннер.",
+  "published_at": "2026-12-13T05:57:09Z",
+  "download_url_tag": "https://github.com/Coderok-ru/Dictr/releases/download/v0.1.1.9/Dictr.dmg"
 }

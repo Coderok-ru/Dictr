@@ -20,6 +20,7 @@ enum DictrTheme {
     static let accentText = dynamic(light: 0xffffff, dark: 0x000000)
 
     static let red = Color(nsColor: .systemRed)
+    static let green = Color(nsColor: .systemGreen)
     static let gray = Color(nsColor: .systemGray)
 
     static let pageInset: CGFloat = 20
