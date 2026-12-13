@@ -1,8 +1,8 @@
 {
   "version": "0.1.1",
-  "build": 4,
+  "build": 5,
   "url": "https://github.com/Coderok-ru/Dictr/releases/latest/download/Dictr.dmg",
-  "notes": "0.1.1 (4): автообновление ставит только в /Applications, чистит staging и quarantine — без вторых копий и Gatekeeper-диалога.",
-  "published_at": "2026-12-13T05:26:38Z",
-  "download_url_tag": "https://github.com/Coderok-ru/Dictr/releases/download/v0.1.1.4/Dictr.dmg"
+  "notes": "0.1.1 (5): автообновление больше не перезапускает само; разрешения без спама; стабильная Developer ID подпись.",
+  "published_at": "2026-12-13T05:32:57Z",
+  "download_url_tag": "https://github.com/Coderok-ru/Dictr/releases/download/v0.1.1.5/Dictr.dmg"
 }

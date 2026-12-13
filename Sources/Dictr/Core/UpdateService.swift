@@ -62,15 +62,12 @@ final class UpdateService: ObservableObject {
         do {
             let info = try await fetchLatest()
             if isNewer(info) {
+                // Только уведомление: тихая автоустановка убивала процесс и сбрасывала
+                // ощущение «всё сломалось / снова разрешения». Ставит пользователь кнопкой.
                 status = .available(info)
-                if !interactive, SettingsStore.shared.autoUpdateEnabled {
-                    await downloadAndInstall(info)
-                }
+                updateLog.notice("update available: \(info.version, privacy: .public) (\(info.build))")
             } else {
                 status = .upToDate
-                if interactive {
-                    // тихо
-                }
             }
         } catch {
             if Task.isCancelled { return }

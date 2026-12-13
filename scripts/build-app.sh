@@ -58,12 +58,26 @@ xcrun actool "$ROOT/Resources/AppIcon.icon" \
 /usr/libexec/PlistBuddy -c "Merge $ICON_PLIST" "$APP/Contents/Info.plist" >/dev/null
 rm -f "$ICON_PLIST"
 
-# Ad-hoc подпись меняет хеш при каждой пересборке, и macOS перестаёт узнавать
-# выданное разрешение Универсального доступа. Подпись сертификатом даёт стабильное
-# требование подписи, поэтому разрешение переживает пересборки.
-IDENTITY="${CODESIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null | grep -v CSSMERR | sed -n 's/.*"\(Apple Development: .*\)"/\1/p' | head -n 1)}"
+# Важно: локальная и релизная подпись должны быть одним Developer ID (FKD7Y4FR88).
+# Скачок Apple Development ↔ Developer ID сбрасывает Универсальный доступ в TCC.
+if [ -z "${CODESIGN_IDENTITY:-}" ]; then
+  IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null \
+    | grep -v CSSMERR \
+    | grep 'Developer ID Application' \
+    | grep -i 'Andrey Lyubichenko' \
+    | head -n 1 \
+    | awk '{print $2}')"
+  if [ -z "${IDENTITY:-}" ]; then
+    IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null \
+      | grep -v CSSMERR \
+      | sed -n 's/.*"\(Apple Development: .*\)"/\1/p' \
+      | head -n 1)"
+  fi
+else
+  IDENTITY="$CODESIGN_IDENTITY"
+fi
 IDENTITY="${IDENTITY:--}"
-codesign --force --sign "$IDENTITY" --identifier app.dictr.mac.tinyasr-helper "$APP/Contents/Helpers/tinyasr-helper" >/dev/null
-codesign --force --sign "$IDENTITY" "$APP" >/dev/null
+codesign --force --options runtime --sign "$IDENTITY" --identifier app.dictr.mac.tinyasr-helper "$APP/Contents/Helpers/tinyasr-helper" >/dev/null
+codesign --force --options runtime --sign "$IDENTITY" --identifier app.dictr.mac "$APP" >/dev/null
 
 echo "==> Готово: $APP (подпись: $IDENTITY)"

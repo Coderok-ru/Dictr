@@ -258,8 +258,8 @@ final class AppModel: ObservableObject {
         let speechOK = settings.modelChoice == .apple ? permissions.snapshot.speech : true
         guard permissions.snapshot.microphone && speechOK && permissions.snapshot.accessibility else {
             appLogger.notice("beginDictation: waiting for permissions \(String(describing: permissions.snapshot))")
-            lastError = "Сначала разрешите доступ к микрофону, речи и Универсальному доступу"
-            permissions.requestAccessibility()
+            lastError = "Сначала разрешите доступ в окне Dictr → Диктовка"
+            permissions.guideIfNeeded(for: settings.modelChoice)
             return
         }
         guard !isRecording else { return }

@@ -118,8 +118,8 @@ struct UpdatesPage: View {
             SettingsCard {
                 SettingsRow(
                     icon: "arrow.down.circle",
-                    title: "Обновлять в фоне",
-                    subtitle: "По умолчанию включено: Dictr сам проверяет релизы и ставит новую сборку"
+                    title: "Проверять обновления",
+                    subtitle: "Dictr сам узнает о новой версии. Установка — только по вашей кнопке «Установить»."
                 ) {
                     DictrToggle(isOn: $settings.autoUpdateEnabled)
                 }
@@ -128,7 +128,7 @@ struct UpdatesPage: View {
                 }
             }
 
-            SectionNote(text: "Файл Dictr.dmg скачивается с github.com/Coderok-ru/Dictr/releases. После установки приложение перезапустится само.")
+            SectionNote(text: "Установка не перезапускает Dictr сама по себе, пока вы не нажмёте «Установить». DMG — с github.com/Coderok-ru/Dictr/releases.")
         }
     }
 
@@ -163,11 +163,19 @@ struct DictationPage: View {
         SettingsPage {
             PageHeader(icon: "waveform", title: "Диктовка", subtitle: "Зажмите сочетание в любом приложении, говорите и отпустите.")
 
-            if model.shortcutState == .failed {
+            if model.shortcutState == .failed || model.shortcutState == .needsAccessibility {
                 SettingsCard {
-                    SettingsRow(icon: "exclamationmark.triangle.fill", title: "Сочетание Dictr не запустилось", subtitle: "Dictr пробует снова каждую секунду. Если не помогает — переоткройте приложение.") {
-                        Button("Переоткрыть Dictr") { model.relaunch() }
-                            .buttonStyle(PillButtonStyle())
+                    SettingsRow(
+                        icon: "exclamationmark.triangle.fill",
+                        title: model.shortcutState == .needsAccessibility
+                            ? "Нужен Универсальный доступ"
+                            : "Сочетание ⌥ ещё не подхватилось",
+                        subtitle: model.shortcutState == .needsAccessibility
+                            ? "Включите Dictr в списке ниже — перезапуск не нужен."
+                            : "Dictr пробует снова сам. Обычно хватает тумблера Универсального доступа."
+                    ) {
+                        Button("Открыть список") { permissions.requestAccessibility() }
+                            .buttonStyle(PillButtonStyle(primary: true))
                     }
                 }
             }
@@ -429,8 +437,9 @@ private struct PermissionsCard: View {
             PermissionRow(
                 icon: "mic.fill",
                 title: "Микрофон",
-                subtitle: "Чтобы слышать вас, пока зажата ⌥. Если диалог не появляется — включите Dictr в Системных настройках.",
-                granted: permissions.snapshot.microphone
+                subtitle: "Чтобы Dictr слышал вас, пока зажата ⌥",
+                granted: permissions.snapshot.microphone,
+                actionTitle: "Разрешить"
             ) {
                 Task { await permissions.requestMicrophone() }
             }
@@ -440,7 +449,8 @@ private struct PermissionsCard: View {
                     icon: "text.bubble.fill",
                     title: "Распознавание речи",
                     subtitle: "Для модели Apple Speech",
-                    granted: permissions.snapshot.speech
+                    granted: permissions.snapshot.speech,
+                    actionTitle: "Разрешить"
                 ) {
                     Task { await permissions.requestSpeech() }
                 }
@@ -449,8 +459,9 @@ private struct PermissionsCard: View {
             PermissionRow(
                 icon: "accessibility",
                 title: "Универсальный доступ",
-                subtitle: "Нужен ручной тумблер в Системных настройках → Конфиденциальность → Универсальный доступ.",
-                granted: permissions.snapshot.accessibility
+                subtitle: "Включите тумблер Dictr в списке. После этого ⌥ заработает без перезапуска.",
+                granted: permissions.snapshot.accessibility,
+                actionTitle: "Открыть список"
             ) {
                 permissions.requestAccessibility()
             }
@@ -463,6 +474,7 @@ private struct PermissionRow: View {
     let title: String
     let subtitle: String
     let granted: Bool
+    var actionTitle: String = "Разрешить"
     let action: () -> Void
 
     var body: some View {
@@ -472,7 +484,7 @@ private struct PermissionRow: View {
                     .font(.system(size: 17))
                     .foregroundStyle(DictrTheme.text)
             } else {
-                Button("Открыть настройки", action: action)
+                Button(actionTitle, action: action)
                     .buttonStyle(PillButtonStyle(primary: true))
             }
         }

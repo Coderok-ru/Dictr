@@ -34,6 +34,11 @@ final class Permissions: ObservableObject {
 
     @Published private(set) var snapshot = PermissionSnapshot(microphone: false, speech: false, accessibility: false)
 
+    /// Не спамим Системные настройки при каждом нажатии ⌥.
+    private var lastSettingsOpenAt: Date = .distantPast
+    private var accessibilityPromptShown = false
+    private var guidedToSettingsOnce = false
+
     private init() {
         refresh()
         // Singleton живёт весь процесс — observer не снимаем.
@@ -54,6 +59,16 @@ final class Permissions: ObservableObject {
         )
     }
 
+    /// Вызов с ⌥ / диктовки: один раз открыть окно Dictr на разрешениях, без спама System Settings.
+    func guideIfNeeded(for model: SpeechModelChoice) {
+        refresh()
+        guard !snapshot.isReady(for: model) else { return }
+        if !guidedToSettingsOnce {
+            guidedToSettingsOnce = true
+            SettingsWindowController.shared.show(.dictation)
+        }
+    }
+
     func requestMicrophone() async -> Bool {
         let status = AVCaptureDevice.authorizationStatus(for: .audio)
         switch status {
@@ -63,7 +78,6 @@ final class Permissions: ObservableObject {
         case .notDetermined:
             let granted = await AVCaptureDevice.requestAccess(for: .audio)
             refresh()
-            if !granted { openMicrophoneSettings() }
             return granted
         case .denied, .restricted:
             openMicrophoneSettings()
@@ -89,7 +103,6 @@ final class Permissions: ObservableObject {
                 }
             }
             refresh()
-            if !granted { openSpeechSettings() }
             return granted
         case .denied, .restricted:
             openSpeechSettings()
@@ -103,13 +116,18 @@ final class Permissions: ObservableObject {
     }
 
     func requestAccessibility() {
-        // Диалог macOS показывается один раз. Дальше — только ручной тумблер в настройках.
-        let key = "AXTrustedCheckOptionPrompt" as CFString
-        let trusted = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
         refresh()
-        if !trusted {
-            openAccessibilitySettings()
+        if snapshot.accessibility { return }
+
+        // Системный диалог — максимум один раз за сессию; дальше только панель настроек.
+        if !accessibilityPromptShown {
+            accessibilityPromptShown = true
+            let key = "AXTrustedCheckOptionPrompt" as CFString
+            _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
+            refresh()
+            if snapshot.accessibility { return }
         }
+        openAccessibilitySettings()
     }
 
     func openMicrophoneSettings() {
@@ -125,6 +143,10 @@ final class Permissions: ObservableObject {
     }
 
     private func openPrivacyPane(_ anchor: String) {
+        let now = Date()
+        guard now.timeIntervalSince(lastSettingsOpenAt) > 8 else { return }
+        lastSettingsOpenAt = now
+
         let candidates = [
             "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?\(anchor)",
             "x-apple.systempreferences:com.apple.preference.security?\(anchor)",
