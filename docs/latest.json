@@ -2,7 +2,7 @@
   "version": "0.1.1",
   "build": 9,
   "url": "https://github.com/Coderok-ru/Dictr/releases/latest/download/Dictr.dmg",
-  "notes": "0.1.1 (9): заметный результат теста ИИ — зелёная галочка / красный баннер.",
-  "published_at": "2026-12-13T05:57:09Z",
+  "notes": "## Что нового - Результат **Проверить** подключение к ИИ: зелёная галочка и баннер «Тест прошёл», при ошибке — красный баннер с причиной",
+  "published_at": "2026-12-13T05:57:18Z",
   "download_url_tag": "https://github.com/Coderok-ru/Dictr/releases/download/v0.1.1.9/Dictr.dmg"
 }
