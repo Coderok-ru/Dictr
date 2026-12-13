@@ -46,22 +46,27 @@ public enum DictationCleanup {
         let before = words(original)
         let after = words(value)
         guard !before.isEmpty, !after.isEmpty else { return nil }
-        let floor = before.count >= 15 ? 6 : 4
+        // Чуть мягче Dictator: иначе flash-модели часто «отклоняются» на русских окончаниях.
+        let floor = before.count >= 15 ? 5 : 3
         guard after.count * 10 >= before.count * floor,
-              after.count * 10 <= before.count * 13 + 10
+              after.count * 10 <= before.count * 14 + 12
         else { return nil }
         let heard = Set(before.map(stem))
         let written = Set(after.map(stem))
         let known = after.map { heard.contains(stem($0)) }
         let kept = known.filter(\.self).count
         let retained = before.filter { written.contains(stem($0)) }.count
-        guard kept * 10 >= after.count * 6, retained * 10 >= before.count * 4 else { return nil }
+        guard kept * 10 >= after.count * 5, retained * 10 >= before.count * 3 else { return nil }
         guard known[0] || known.prefix(3).filter(\.self).count >= 2 else { return nil }
-        guard let last = after.last, before.suffix(3).contains(where: { close($0, last) }) else { return nil }
+        if let last = after.last {
+            let endingOK = before.suffix(5).contains(where: { close($0, last) })
+                || retained * 10 >= before.count * 7
+            guard endingOK else { return nil }
+        }
         var foreign = 0
         for familiar in known {
             foreign = familiar ? 0 : foreign + 1
-            if foreign >= 3 { return nil }
+            if foreign >= 4 { return nil }
         }
         return value
     }

@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import DictrCore
 import os
@@ -135,7 +136,8 @@ final class CleanupCoordinator: @unchecked Sendable {
                 let elapsed = Date().timeIntervalSince(started)
                 if Task.isCancelled || !self.isCurrent(session) { return }
                 guard let accepted = DictationCleanup.accept(original: raw, answer: cleaned) else {
-                    self.publish(.skipped("ответ отклонён"), onStatus)
+                    cleanupLog.notice("cleanup: model answer rejected by validator")
+                    self.publish(.skipped("модель ответила странно — оставил как есть"), onStatus)
                     return
                 }
                 if accepted == raw {
@@ -153,7 +155,11 @@ final class CleanupCoordinator: @unchecked Sendable {
                 if replaced {
                     self.publish(.revised(seconds: elapsed), onStatus)
                 } else {
-                    self.publish(.skipped("не удалось заменить в поле"), onStatus)
+                    // Поле не дало заменить — хотя бы кладём правку в буфер, чтобы было видно результат.
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(accepted, forType: .string)
+                    cleanupLog.notice("cleanup: replace failed, correction copied to pasteboard")
+                    self.publish(.skipped("правка в буфере ⌘V"), onStatus)
                 }
             } catch {
                 if Task.isCancelled || !self.isCurrent(session) { return }

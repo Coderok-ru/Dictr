@@ -48,8 +48,27 @@ struct DictrStatus: Equatable {
             }
             return DictrStatus(kind: .loading, title: title, detail: progressDetail)
         }
-        if case .running = model.cleanupStatus {
-            return DictrStatus(kind: .loading, title: "Правлю текст…", detail: detail)
+        switch model.cleanupStatus {
+        case .running:
+            return DictrStatus(kind: .loading, title: "ИИ правит текст…", detail: detail)
+        case .revised(let seconds):
+            return DictrStatus(
+                kind: .ready,
+                title: "ИИ исправил текст",
+                detail: String(format: "%.1f с · %@", seconds, detail)
+            )
+        case .unchanged(let seconds):
+            return DictrStatus(
+                kind: .ready,
+                title: "ИИ: правок не нужно",
+                detail: String(format: "%.1f с · текст уже нормальный", seconds)
+            )
+        case .skipped(let reason):
+            return DictrStatus(kind: .ready, title: "ИИ пропустил", detail: reason)
+        case .failed(let reason):
+            return DictrStatus(kind: .ready, title: "ИИ не смог поправить", detail: reason)
+        case .idle:
+            break
         }
         return DictrStatus(kind: .ready, title: "Готов — зажмите ⌥", detail: model.lastError ?? detail)
     }

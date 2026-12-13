@@ -268,6 +268,7 @@ struct DictationPage: View {
             }
 
             SectionCaption(text: "После диктовки")
+            SectionNote(text: "ИИ не диктует за вас: сначала появляется сырой текст, затем модель только правит грамматику и оговорки. Если фраза уже нормальная — текст не меняется, но статус покажет «правок не нужно».")
             SettingsCard {
                 SettingsRow(
                     icon: "wand.and.stars",
@@ -409,16 +410,20 @@ struct DictationPage: View {
     }
 
     private var cleanupSubtitle: String {
-        var parts = ["Исправляет ошибки диктовки, сохраняя ваши слова"]
         switch model.cleanupStatus {
-        case .idle: break
-        case .running: parts.append("сейчас правит…")
-        case .unchanged(let s): parts.append(String(format: "%.1f с · без изменений", s))
-        case .revised(let s): parts.append(String(format: "%.1f с · исправлено", s))
-        case .skipped(let reason): parts.append("пропуск: \(reason)")
-        case .failed(let reason): parts.append("ошибка: \(reason)")
+        case .idle:
+            return "После вставки правит грамматику и оговорки, смысл не переписывает"
+        case .running:
+            return "Сейчас правит последнюю фразу…"
+        case .unchanged(let s):
+            return String(format: "Последний раз: правок не нужно (%.1f с)", s)
+        case .revised(let s):
+            return String(format: "Последний раз: текст исправлен (%.1f с)", s)
+        case .skipped(let reason):
+            return "Последний раз пропуск: \(reason)"
+        case .failed(let reason):
+            return "Последняя ошибка: \(reason)"
         }
-        return parts.joined(separator: " · ")
     }
 
     private var keySubtitle: String {

@@ -381,6 +381,7 @@ final class AppModel: ObservableObject {
         let snapshot = settings.cleanupSnapshot()
         let mode = settings.cleanupMode
         let asrMs = pendingAsrMs
+        let willReviseInPlace = snapshot.enabled && mode == .insertThenRevise
 
         CleanupCoordinator.shared.handle(
             session: session,
@@ -395,17 +396,36 @@ final class AppModel: ObservableObject {
                         guard let self, self.sessionID == session else { return }
                         HistoryStore.shared.record(pasteText, model: modelTitle)
                         LatencyStore.shared.record(asrMs: asrMs, pasteMs: pasteMs, cleanupMs: nil)
-                        self.hud.completed(job: session)
+                        if willReviseInPlace {
+                            self.hud.completed(job: session, message: "Вставлено · ИИ правит…")
+                        } else if snapshot.enabled {
+                            self.hud.completed(job: session, message: "Вставлено")
+                        } else {
+                            self.hud.completed(job: session)
+                        }
                     }
                 }
             },
             onStatus: { [weak self] status in
                 Task { @MainActor in
-                    self?.cleanupStatus = status
+                    guard let self else { return }
+                    self.cleanupStatus = status
                     switch status {
-                    case .unchanged(let seconds), .revised(let seconds):
+                    case .running:
+                        break
+                    case .revised(let seconds):
                         LatencyStore.shared.attachCleanup(ms: seconds * 1000)
-                    default:
+                        self.hud.completed(job: session, message: "ИИ исправил")
+                        if SettingsStoreSnapshot.soundsEnabled { SoundPlayer.shared.play("stop") }
+                    case .unchanged(let seconds):
+                        LatencyStore.shared.attachCleanup(ms: seconds * 1000)
+                        self.hud.completed(job: session, message: "ИИ: без правок")
+                    case .skipped(let reason):
+                        self.hud.completed(job: session, message: "ИИ: \(reason)")
+                    case .failed(let reason):
+                        self.lastError = reason
+                        self.hud.completed(job: session, message: "ИИ ошибка")
+                    case .idle:
                         break
                     }
                 }
