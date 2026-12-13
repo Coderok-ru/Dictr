@@ -31,10 +31,11 @@ if [ -z "${DIST_CODESIGN_IDENTITY:-}" ]; then
 else
   DIST_IDENTITY="$DIST_CODESIGN_IDENTITY"
 fi
+ENTITLEMENTS="$ROOT/Resources/Dictr.entitlements"
 if [ -n "${DIST_IDENTITY:-}" ]; then
   echo "==> Переподпись для раздачи: $DIST_IDENTITY"
   codesign --force --options runtime --sign "$DIST_IDENTITY" --identifier app.dictr.mac.tinyasr-helper "$APP/Contents/Helpers/tinyasr-helper"
-  codesign --force --options runtime --sign "$DIST_IDENTITY" --identifier app.dictr.mac "$APP"
+  codesign --force --options runtime --entitlements "$ENTITLEMENTS" --sign "$DIST_IDENTITY" --identifier app.dictr.mac "$APP"
   codesign --verify --deep --strict "$APP"
 else
   echo "==> Developer ID не найден — в DMG пойдёт текущая подпись из build-app.sh"

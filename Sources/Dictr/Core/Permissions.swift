@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import AVFAudio
 import AVFoundation
 import Speech
 
@@ -41,7 +42,6 @@ final class Permissions: ObservableObject {
 
     private init() {
         refresh()
-        // Singleton живёт весь процесс — observer не снимаем.
         NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification,
             object: nil,
@@ -53,10 +53,21 @@ final class Permissions: ObservableObject {
 
     func refresh() {
         snapshot = PermissionSnapshot(
-            microphone: AVCaptureDevice.authorizationStatus(for: .audio) == .authorized,
+            microphone: Self.isMicrophoneAuthorized(),
             speech: SFSpeechRecognizer.authorizationStatus() == .authorized,
             accessibility: AXIsProcessTrusted()
         )
+    }
+
+    /// AVAudioEngine и System Settings опираются на recordPermission;
+    /// AVCaptureDevice иногда остаётся «не выдан», хотя тумблер Микрофон включён.
+    private static func isMicrophoneAuthorized() -> Bool {
+        if #available(macOS 14.0, *) {
+            if AVAudioApplication.shared.recordPermission == .granted {
+                return true
+            }
+        }
+        return AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
     }
 
     /// Вызов с ⌥ / диктовки: один раз открыть окно Dictr на разрешениях, без спама System Settings.
@@ -70,24 +81,44 @@ final class Permissions: ObservableObject {
     }
 
     func requestMicrophone() async -> Bool {
-        let status = AVCaptureDevice.authorizationStatus(for: .audio)
-        switch status {
-        case .authorized:
+        if Self.isMicrophoneAuthorized() {
             refresh()
             return true
-        case .notDetermined:
-            let granted = await AVCaptureDevice.requestAccess(for: .audio)
-            refresh()
-            return granted
-        case .denied, .restricted:
-            openMicrophoneSettings()
-            refresh()
-            return false
-        @unknown default:
-            openMicrophoneSettings()
-            refresh()
-            return false
         }
+
+        let granted: Bool
+        if #available(macOS 14.0, *) {
+            switch AVAudioApplication.shared.recordPermission {
+            case .granted:
+                granted = true
+            case .denied:
+                openMicrophoneSettings()
+                granted = false
+            case .undetermined:
+                granted = await AVAudioApplication.requestRecordPermission()
+                if !granted { openMicrophoneSettings() }
+            @unknown default:
+                granted = await AVAudioApplication.requestRecordPermission()
+                if !granted { openMicrophoneSettings() }
+            }
+        } else {
+            switch AVCaptureDevice.authorizationStatus(for: .audio) {
+            case .authorized:
+                granted = true
+            case .notDetermined:
+                granted = await AVCaptureDevice.requestAccess(for: .audio)
+                if !granted { openMicrophoneSettings() }
+            case .denied, .restricted:
+                openMicrophoneSettings()
+                granted = false
+            @unknown default:
+                openMicrophoneSettings()
+                granted = false
+            }
+        }
+
+        refresh()
+        return granted
     }
 
     func requestSpeech() async -> Bool {
@@ -103,6 +134,7 @@ final class Permissions: ObservableObject {
                 }
             }
             refresh()
+            if !granted { openSpeechSettings() }
             return granted
         case .denied, .restricted:
             openSpeechSettings()
@@ -119,7 +151,6 @@ final class Permissions: ObservableObject {
         refresh()
         if snapshot.accessibility { return }
 
-        // Системный диалог — максимум один раз за сессию; дальше только панель настроек.
         if !accessibilityPromptShown {
             accessibilityPromptShown = true
             let key = "AXTrustedCheckOptionPrompt" as CFString

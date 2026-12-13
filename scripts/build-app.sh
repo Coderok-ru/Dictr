@@ -77,7 +77,8 @@ else
   IDENTITY="$CODESIGN_IDENTITY"
 fi
 IDENTITY="${IDENTITY:--}"
+ENTITLEMENTS="$ROOT/Resources/Dictr.entitlements"
 codesign --force --options runtime --sign "$IDENTITY" --identifier app.dictr.mac.tinyasr-helper "$APP/Contents/Helpers/tinyasr-helper" >/dev/null
-codesign --force --options runtime --sign "$IDENTITY" --identifier app.dictr.mac "$APP" >/dev/null
+codesign --force --options runtime --entitlements "$ENTITLEMENTS" --sign "$IDENTITY" --identifier app.dictr.mac "$APP" >/dev/null
 
 echo "==> Готово: $APP (подпись: $IDENTITY)"
