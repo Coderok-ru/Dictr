@@ -1,8 +1,8 @@
 {
   "version": "0.1.1",
-  "build": 6,
+  "build": 7,
   "url": "https://github.com/Coderok-ru/Dictr/releases/latest/download/Dictr.dmg",
-  "notes": "## Исправление микрофона - Добавлен entitlement `com.apple.security.device.audio-input` (нужен на новых macOS) - Статус разрешения читается через `AVAudioApplication`, а не только `AVCaptureDevice`  После установки один раз проверьте тумбле",
-  "published_at": "2026-12-13T05:36:50Z",
-  "download_url_tag": "https://github.com/Coderok-ru/Dictr/releases/download/v0.1.1.6/Dictr.dmg"
+  "notes": "0.1.1 (7): раздел «О программе» — что такое Dictr, откуда и кто автор (Coderok).",
+  "published_at": "2026-12-13T05:46:29Z",
+  "download_url_tag": "https://github.com/Coderok-ru/Dictr/releases/download/v0.1.1.7/Dictr.dmg"
 }
