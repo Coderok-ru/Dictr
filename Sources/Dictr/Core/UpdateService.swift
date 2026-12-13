@@ -201,7 +201,10 @@ final class UpdateService: ObservableObject {
             appURL = try extractApp(fromZip: archive, into: staging)
         }
 
-        let target = Bundle.main.bundleURL
+        // Всегда ставим только в /Applications — иначе build/ и staging
+        // регистрируются как отдельные копии Dictr.
+        let target = URL(fileURLWithPath: "/Applications/Dictr.app")
+        let lsregister = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
         let script = staging.appendingPathComponent("install.sh")
         let scriptBody = """
         #!/bin/bash
@@ -209,6 +212,11 @@ final class UpdateService: ObservableObject {
         sleep 1
         rm -rf "\(target.path)"
         ditto "\(appURL.path)" "\(target.path)"
+        xattr -cr "\(target.path)" >/dev/null 2>&1 || true
+        "\(lsregister)" -u "\(appURL.path)" >/dev/null 2>&1 || true
+        "\(lsregister)" -f "\(target.path)" >/dev/null 2>&1 || true
+        rm -rf "\(staging.path)"
+        rm -f "\(archive.path)"
         open "\(target.path)"
         """
         try scriptBody.write(to: script, atomically: true, encoding: .utf8)

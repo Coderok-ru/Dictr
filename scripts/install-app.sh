@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Ставит Dictr только в /Applications — одна рабочая копия.
-# Локальный build/Dictr.app остаётся артефактом сборки, но не запускается как «вторая программа».
+# Ставит Dictr только в /Applications и убирает build/Dictr.app,
+# чтобы Launch Services / Spotlight не показывали две копии.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+
+LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 
 BUILD_FIRST=1
 OPEN_AFTER=1
@@ -31,15 +33,17 @@ echo "==> Останавливаю Dictr…"
 pkill -x Dictr 2>/dev/null || true
 sleep 0.4
 
-echo "==> Ставлю в /Applications (единственная рабочая копия)…"
+echo "==> Ставлю в /Applications (единственная копия)…"
 rm -rf "$APP_DST"
-cp -R "$APP_SRC" "$APP_DST"
+# Перенос, не копия: после установки build/Dictr.app не остаётся.
+mv "$APP_SRC" "$APP_DST"
+"$LSREGISTER" -u "$APP_SRC" 2>/dev/null || true
+"$LSREGISTER" -f "$APP_DST" >/dev/null 2>&1 || true
 
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_DST/Contents/Info.plist")
 BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP_DST/Contents/Info.plist")
 echo "==> Готово: $APP_DST ($VERSION build $BUILD)"
-echo "    Автообновление качает DMG из GitHub Releases в эту же папку."
-echo "    Не запускайте $APP_SRC параллельно — будет конфликт разрешений."
+echo "    Автообновление ставит обновления только сюда."
 
 if [ "$OPEN_AFTER" = 1 ]; then
   open "$APP_DST"

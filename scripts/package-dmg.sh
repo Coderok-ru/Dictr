@@ -81,7 +81,12 @@ else
 fi
 
 rm -rf "$STAGE"
+# Убираем build/Dictr.app — иначе рядом с /Applications появляется «вторая» программа.
+LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+"$LSREGISTER" -u "$APP" 2>/dev/null || true
+rm -rf "$APP"
 echo "==> Готово: $DMG"
+echo "    Локальный .app удалён; рабочая копия — только /Applications/Dictr.app (из DMG или install-app)."
 
 # Нотаризация: нужен профиль notarytool (xcrun notarytool store-credentials).
 #   NOTARY_PROFILE=Dictr ./scripts/package-dmg.sh
