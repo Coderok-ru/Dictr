@@ -39,14 +39,31 @@ jobs:
 
       - name: Make Dictr.dmg
         run: |
+          set -euo pipefail
+          brew install create-dmg
+          swift scripts/make-dmg-background.swift Resources/dmg/background.png
           STAGE=build/dmg-stage
-          rm -rf "$STAGE" build/Dictr.dmg
+          APP=build/Dictr.app
+          DMG=build/Dictr.dmg
+          rm -rf "$STAGE" "$DMG"
           mkdir -p "$STAGE"
-          cp -R build/Dictr.app "$STAGE/Dictr.app"
-          ln -s /Applications "$STAGE/Applications"
-          hdiutil create -volname Dictr -srcfolder "$STAGE" -ov -format UDZO build/Dictr.dmg
+          cp -R "$APP" "$STAGE/Dictr.app"
+          create-dmg \
+            --volname "Dictr" \
+            --volicon "$APP/Contents/Resources/AppIcon.icns" \
+            --background Resources/dmg/background.png \
+            --window-pos 200 120 \
+            --window-size 660 400 \
+            --icon-size 128 \
+            --text-size 12 \
+            --icon "Dictr.app" 170 155 \
+            --hide-extension "Dictr.app" \
+            --app-drop-link 490 155 \
+            --overwrite \
+            "$DMG" \
+            "$STAGE"
           rm -rf "$STAGE"
-          ls -lh build/Dictr.dmg
+          ls -lh "$DMG"
 
       - name: latest.json
         env:
