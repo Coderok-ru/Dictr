@@ -13,8 +13,24 @@ DMG="$ROOT/build/Dictr.dmg"
 BG="$ROOT/Resources/dmg/background.png"
 VOLICON="$APP/Contents/Resources/AppIcon.icns"
 
-# Для раздачи предпочтителен Developer ID Application (стабильный TCC + Gatekeeper).
-DIST_IDENTITY="${DIST_CODESIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null | grep -v CSSMERR | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -n 1)}"
+# Для раздачи — Developer ID Application (хэш, чтобы не ломаться на дубликатах имён в связке).
+if [ -z "${DIST_CODESIGN_IDENTITY:-}" ]; then
+  DIST_IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null \
+    | grep -v CSSMERR \
+    | grep 'Developer ID Application' \
+    | grep -i 'Andrey Lyubichenko' \
+    | head -n 1 \
+    | awk '{print $2}')"
+  if [ -z "${DIST_IDENTITY:-}" ]; then
+    DIST_IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null \
+      | grep -v CSSMERR \
+      | grep 'Developer ID Application' \
+      | head -n 1 \
+      | awk '{print $2}')"
+  fi
+else
+  DIST_IDENTITY="$DIST_CODESIGN_IDENTITY"
+fi
 if [ -n "${DIST_IDENTITY:-}" ]; then
   echo "==> Переподпись для раздачи: $DIST_IDENTITY"
   codesign --force --options runtime --sign "$DIST_IDENTITY" --identifier app.dictr.mac.tinyasr-helper "$APP/Contents/Helpers/tinyasr-helper"
@@ -22,7 +38,7 @@ if [ -n "${DIST_IDENTITY:-}" ]; then
   codesign --verify --deep --strict "$APP"
 else
   echo "==> Developer ID не найден — в DMG пойдёт текущая подпись из build-app.sh"
-  echo "    Задайте DIST_CODESIGN_IDENTITY='Developer ID Application: …' для релиза."
+  echo "    Задайте DIST_CODESIGN_IDENTITY=<SHA> для релиза."
 fi
 
 echo "==> Фон DMG…"
